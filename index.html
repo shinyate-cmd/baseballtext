@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ベースボールtext Ver 1.5</title>
+  <title>ベースボールtext Ver 1.7</title>
   <style>
     :root {
       --bg-color: #000000;
@@ -38,7 +38,6 @@
       padding-bottom: 105px;
     }
 
-    /* プレイ中は非表示になるタイトルヘッダー */
     #appHeader {
       border-bottom: 2px solid var(--border-color);
       padding: 12px 16px;
@@ -77,7 +76,6 @@
       flex: 1;
     }
 
-    /* 1. 実況ログウインドウ（最上部） */
     #logWindow {
       background-color: var(--panel-bg);
       border: 3px solid var(--border-color);
@@ -99,7 +97,6 @@
       word-break: break-word;
     }
 
-    /* 2. 操作パネル */
     #controlPanel {
       background-color: var(--panel-bg);
       border: 2px solid var(--border-color);
@@ -109,7 +106,6 @@
       gap: 12px;
     }
 
-    /* 縦一列ボタン群 */
     .btn-stack {
       display: flex;
       flex-direction: column;
@@ -164,10 +160,10 @@
       margin-top: 4px;
     }
 
-    /* 3×3 ストライクゾーンパネル */
+    /* コース選択グリッド（3×3 および ボール時3×2） */
     .zone-wrapper {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       margin: 0 auto;
     }
 
@@ -191,12 +187,12 @@
       border: 3px solid var(--border-color);
       background-color: #111111;
       color: #ffffff;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       line-height: 1.25;
     }
 
     .zone-cell .zone-num {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: var(--accent-cyan);
     }
@@ -264,7 +260,6 @@
       font-size: 1.1rem;
     }
 
-    /* 3. モード・状況表示領域（操作パネルの下） */
     #statusBar {
       background-color: #0a0a0a;
       border: 2px solid #888888;
@@ -277,7 +272,6 @@
       display: none;
     }
 
-    /* 4. 画面下部 音声・BGM設定フッター */
     #settingsFooter {
       position: fixed;
       bottom: 0;
@@ -328,27 +322,22 @@
 </head>
 <body>
 
-  <!-- タイトル等でのみ表示するヘッダー（プレイ中は非表示） -->
   <header id="appHeader">
     <h1>ベースボールtext</h1>
     <div id="headerPlayerBadge">選手：標準選手（右投右打）</div>
   </header>
 
   <main>
-    <!-- 1. 実況ログウインドウ -->
     <section id="logWindow" tabindex="-1" aria-label="実況ログ">
       <p id="logContent">ベースボールtext へようこそ。
 操作を選択してください。</p>
     </section>
 
-    <!-- 2. 操作パネル -->
     <section id="controlPanel" aria-label="操作パネル"></section>
 
-    <!-- 3. モード・状況表示領域（操作パネルの下） -->
     <section id="statusBar" class="hidden" aria-label="モードおよび試合状況"></section>
   </main>
 
-  <!-- 4. 画面下部 音声読み上げ・BGM設定バー -->
   <footer id="settingsFooter" aria-label="音声とBGMの設定">
     <div class="footer-inner">
       <button type="button" id="toggleTtsBtn" aria-pressed="true">読み上げ：オン</button>
@@ -453,14 +442,13 @@
           osc.stop(now + duration);
         },
 
-        // 投球音「シュッ！」：球速に応じてピッチと鋭さを変化
         playPitchWhoosh(speed = "normal") {
           this.ensureContext();
           const now = this.ctx.currentTime;
           const cfg = {
-            slow:   { dur: 0.28, fStart: 550,  fPeak: 1450, fEnd: 420,  gain: 0.32 },
+            decel:  { dur: 0.28, fStart: 550,  fPeak: 1450, fEnd: 420,  gain: 0.32 },
             normal: { dur: 0.22, fStart: 750,  fPeak: 2200, fEnd: 600,  gain: 0.40 },
-            fast:   { dur: 0.17, fStart: 1050, fPeak: 3200, fEnd: 850,  gain: 0.48 }
+            high:   { dur: 0.17, fStart: 1050, fPeak: 3200, fEnd: 850,  gain: 0.48 }
           }[speed] || { dur: 0.22, fStart: 750, fPeak: 2200, fEnd: 600, gain: 0.40 };
 
           const bufferSize = Math.floor(this.ctx.sampleRate * cfg.dur);
@@ -493,14 +481,13 @@
           noise.stop(now + cfg.dur);
         },
 
-        // ミット音「バシッ！」：球速に応じて衝撃の重み・鋭さを変化
         playMittCatch(speed = "normal") {
           this.ensureContext();
           const now = this.ctx.currentTime;
           const cfg = {
-            slow:   { baseFreq: 130, snapFreq: 900,  gain: 0.38 },
+            decel:  { baseFreq: 130, snapFreq: 900,  gain: 0.38 },
             normal: { baseFreq: 175, snapFreq: 1350, gain: 0.48 },
-            fast:   { baseFreq: 230, snapFreq: 1900, gain: 0.58 }
+            high:   { baseFreq: 230, snapFreq: 1900, gain: 0.58 }
           }[speed] || { baseFreq: 175, snapFreq: 1350, gain: 0.48 };
 
           const osc = this.ctx.createOscillator();
@@ -538,17 +525,17 @@
           noise.stop(now + dur);
         },
 
-        // 乾いた打撃音「カン！」：スイング（ミート／強振）と球速で変化
-        playBatCrack(swing = "meet", pitchSpeed = "normal") {
+        playBatCrack(swing = "single", pitchSpeed = "normal") {
           this.ensureContext();
           const now = this.ctx.currentTime;
-          const speedMult = pitchSpeed === "fast" ? 1.14 : (pitchSpeed === "slow" ? 0.90 : 1.0);
-          const isPower = swing === "power";
+          const speedMult = pitchSpeed === "high" ? 1.14 : (pitchSpeed === "decel" ? 0.90 : 1.0);
+          const isPower = swing === "long";
+          const isBunt = swing === "bunt";
 
-          const f1 = (isPower ? 1480 : 1280) * speedMult;
-          const f2 = (isPower ? 2950 : 2520) * speedMult;
-          const decay = isPower ? 0.19 : 0.13;
-          const vol = isPower ? 0.45 : 0.34;
+          const f1 = (isBunt ? 820 : (isPower ? 1480 : 1280)) * speedMult;
+          const f2 = (isBunt ? 1500 : (isPower ? 2950 : 2520)) * speedMult;
+          const decay = isBunt ? 0.08 : (isPower ? 0.19 : 0.13);
+          const vol = isBunt ? 0.24 : (isPower ? 0.45 : 0.34);
 
           const osc1 = this.ctx.createOscillator();
           const g1 = this.ctx.createGain();
@@ -608,9 +595,10 @@
       };
 
       /* =========================================================
-       * 2. ゲーム状態管理 & コース定義（将来15コース拡張対応）
+       * 2. ゲーム状態管理 & コース・球種・球速・スイング定義
        * ========================================================= */
-      const ZONES_9 = [
+      // ストライクゾーン（3×3）
+      const STRIKE_ZONES = [
         { id: 1, row: 0, col: 0, vLabel: "高め", hBase: "左" },
         { id: 2, row: 0, col: 1, vLabel: "高め", hBase: "真ん中" },
         { id: 3, row: 0, col: 2, vLabel: "高め", hBase: "右" },
@@ -622,6 +610,16 @@
         { id: 9, row: 2, col: 2, vLabel: "低め", hBase: "右" }
       ];
 
+      // ボールゾーン（高めに外す／低めに外す × 内角・真ん中・外角）
+      const BALL_ZONES = [
+        { id: 101, row: 0, col: 0, vLabel: "高めに外す", hBase: "左", nearRow: 0 },
+        { id: 102, row: 0, col: 1, vLabel: "高めに外す", hBase: "真ん中", nearRow: 0 },
+        { id: 103, row: 0, col: 2, vLabel: "高めに外す", hBase: "右", nearRow: 0 },
+        { id: 104, row: 1, col: 0, vLabel: "低めに外す", hBase: "左", nearRow: 2 },
+        { id: 105, row: 1, col: 1, vLabel: "低めに外す", hBase: "真ん中", nearRow: 2 },
+        { id: 106, row: 1, col: 2, vLabel: "低めに外す", hBase: "右", nearRow: 2 }
+      ];
+
       const PITCH_TYPES = [
         { id: "straight", name: "ストレート" },
         { id: "curve",    name: "カーブ" },
@@ -631,14 +629,18 @@
       ];
 
       const PITCH_SPEEDS = [
-        { id: "slow",   name: "低速" },
+        { id: "high",   name: "高速" },
         { id: "normal", name: "普通" },
-        { id: "fast",   name: "速球" }
+        { id: "decel",  name: "減速" }
       ];
 
-      const SWING_TYPES = [
-        { id: "meet",  name: "ミート" },
-        { id: "power", name: "強振" }
+      const SWING_ACTIONS = [
+        { id: "long",   name: "長打狙い", needsTarget: true },
+        { id: "single", name: "単打狙い", needsTarget: true },
+        { id: "bunt",   name: "犠牲バント", needsTarget: true },
+        { id: "sacfly", name: "犠牲フライ", needsTarget: true },
+        { id: "wait",   name: "待つ",     needsTarget: false },
+        { id: "whiff",  name: "空振り",   needsTarget: false }
       ];
 
       const state = {
@@ -658,16 +660,21 @@
             clutch: 5
           }
         },
-        pitchStep: "zone",
+        // 守備ステップ: 'type' -> 'intent' -> 'zone' -> 'speed' -> 'confirm'
+        pitchStep: "type",
         selectedPitch: {
-          zoneId: null,
           type: null,
+          intent: null, // 'strike' | 'ball'
+          zoneId: null,
           speed: null
         },
-        batStep: "zone",
+        // 攻撃ステップ: 'swing' -> 'type' -> 'zone' -> 'speed' -> 'confirm'
+        batStep: "swing",
         selectedBat: {
+          swing: null,
+          type: null,
           zoneId: null,
-          swing: null
+          speed: null
         },
         struckout: {
           totalTargets: 9,
@@ -696,7 +703,7 @@
       };
 
       /* =========================================================
-       * 3. DOM参照・ログ更新（自動リセット＆フォーカス）
+       * 3. DOM参照・ログ更新
        * ========================================================= */
       const appHeader = document.getElementById("appHeader");
       const headerPlayerBadge = document.getElementById("headerPlayerBadge");
@@ -741,7 +748,8 @@
       }
 
       function getZoneLabel(zoneId, batterHand = "右打") {
-        const z = ZONES_9.find(item => item.id === zoneId);
+        const allZones = [...STRIKE_ZONES, ...BALL_ZONES];
+        const z = allZones.find(item => item.id === zoneId);
         if (!z) return "";
         if (z.hBase === "真ん中") {
           return `${z.vLabel}・真ん中`;
@@ -753,7 +761,7 @@
         } else {
           sideName = isRightBatter ? "外角" : "内角";
         }
-        return `${z.vLabel}・${sideName}（${z.hBase}）`;
+        return `${z.vLabel}・${sideName}`;
       }
 
       function formatRunners(runners) {
@@ -770,13 +778,94 @@
         return [
           `${g.inning}回${halfText}`,
           `あなた${g.playerScore}点-相手${g.cpuScore}点`,
-          `カウント：${g.outs}アウト、${g.strikes}ストライク、${g.balls}ボール、`,
+          `カウント：${g.outs}アウト ${g.strikes}ストライク ${g.balls}ボール`,
           `ランナー：${formatRunners(g.runners)}`
         ].join("\n");
       }
 
       /* =========================================================
-       * 4. 画面描画レンダラー（複製防止のため毎回確実にクリア）
+       * 4. 打撃確率計算（コース基準式＋球種・球速・作戦補正）
+       * ========================================================= */
+      function calculateBattingProbabilities(batterGuess, pitcherThrow, stats, clutchBonus = 0) {
+        const bZone = STRIKE_ZONES.find(z => z.id === batterGuess.zoneId) || STRIKE_ZONES[4];
+
+        // 投球がボールゾーンの場合は、最も近い端のストライクゾーン行を基準にズレを算出
+        let pRow = 1;
+        let pCol = 1;
+        if (pitcherThrow.intent === "ball") {
+          const bz = BALL_ZONES.find(z => z.id === pitcherThrow.zoneId) || BALL_ZONES[0];
+          pRow = bz.nearRow;
+          pCol = bz.col;
+        } else {
+          const sz = STRIKE_ZONES.find(z => z.id === pitcherThrow.zoneId) || STRIKE_ZONES[4];
+          pRow = sz.row;
+          pCol = sz.col;
+        }
+
+        const rowDiff = Math.abs(bZone.row - pRow);
+        const colDiff = Math.abs(bZone.col - pCol);
+
+        // 基準値A（高さ50%）、基準値B（内外角50%）
+        const factorMap = [1.0, 0.66, 0.33];
+        const heightProb = 0.50 * (factorMap[rowDiff] ?? 0.33);
+        const sideProb   = 0.50 * (factorMap[colDiff] ?? 0.33);
+
+        // 高さと内外角の両方を足して2で割った確率
+        let combinedBaseProb = (heightProb + sideProb) / 2;
+
+        // 球種狙い一致ボーナス・不一致ペナルティ
+        const typeMatched = batterGuess.type && pitcherThrow.type && (batterGuess.type.id === pitcherThrow.type.id);
+        combinedBaseProb *= typeMatched ? 1.25 : 0.85;
+
+        // 球速読み一致ボーナス・不一致ペナルティ
+        const speedMatched = batterGuess.speed && pitcherThrow.speed && (batterGuess.speed.id === pitcherThrow.speed.id);
+        combinedBaseProb *= speedMatched ? 1.20 : 0.88;
+
+        // ボール球を無理やり打ちに行った場合のミート低下
+        if (pitcherThrow.intent === "ball") {
+          combinedBaseProb *= 0.62;
+        }
+
+        // 作戦ごとの補正
+        const swingId = batterGuess.swing.id;
+        let swingMeetMod = 1.0;
+        let swingHitMod = 1.0;
+        if (swingId === "single") {
+          swingMeetMod = 1.18;
+          swingHitMod = 1.12;
+        } else if (swingId === "long") {
+          swingMeetMod = 0.86;
+          swingHitMod = 0.92;
+        } else if (swingId === "bunt") {
+          swingMeetMod = 1.45;
+          swingHitMod = 0.25; // バントは安打ではなく進塁重視
+        } else if (swingId === "sacfly") {
+          swingMeetMod = 1.08;
+          swingHitMod = 0.85;
+        }
+
+        const techMod = 1.0 + (stats.technique - 5) * 0.03 + clutchBonus;
+        const agilityMod = 1.0 + (stats.agility - 5) * 0.02;
+
+        const contactChance = Math.min(0.92, Math.max(0.08, combinedBaseProb * swingMeetMod * techMod * agilityMod));
+        const hitGivenContactChance = Math.min(0.78, Math.max(0.10, combinedBaseProb * swingHitMod * techMod));
+
+        // ホームラン確率
+        const baseHrRatio = swingId === "long" ? 0.16 : (swingId === "single" ? 0.015 : 0.03);
+        const powerMod = 1.0 + (stats.power - 5) * 0.08 + clutchBonus;
+        const hrGivenHitChance = (rowDiff === 0 && colDiff === 0 && typeMatched)
+          ? Math.min(0.35, baseHrRatio * 1.5 * powerMod)
+          : Math.min(0.18, baseHrRatio * 0.7 * powerMod);
+
+        return {
+          contactChance,
+          hitGivenContactChance,
+          hrGivenHitChance
+        };
+      }
+
+      /* =========================================================
+       * 5. 画面描画レンダラー
        * ========================================================= */
       function clearControlPanel() {
         controlPanel.innerHTML = "";
@@ -821,7 +910,6 @@
         }
       }
 
-      /* --- タイトル画面 --- */
       function renderTitleScreen() {
         clearControlPanel();
         updateLog("ベースボールtext タイトル画面です。\n選手を作成するか、そのままゲームモード選択へ進んでください。");
@@ -852,7 +940,6 @@
         controlPanel.appendChild(stack);
       }
 
-      /* --- 選手作成画面 --- */
       function renderCreatePlayerScreen() {
         clearControlPanel();
         updateLog("選手作成画面です。\n名前・利き手・体格・能力値（上限10）を設定して決定を押してください。");
@@ -1009,7 +1096,6 @@
         controlPanel.appendChild(form);
       }
 
-      /* --- モード選択画面 --- */
       function renderModeSelectScreen() {
         clearControlPanel();
         updateLog("ゲームモード選択画面です。\nプレイするモードを選択してください。");
@@ -1089,8 +1175,18 @@
       }
 
       /* =========================================================
-       * 5. モード開始初期化
+       * 6. モード開始初期化
        * ========================================================= */
+      function resetPitchSelection() {
+        state.pitchStep = "type";
+        state.selectedPitch = { type: null, intent: null, zoneId: null, speed: null };
+      }
+
+      function resetBatSelection() {
+        state.batStep = "swing";
+        state.selectedBat = { swing: null, type: null, zoneId: null, speed: null };
+      }
+
       function startStruckout() {
         state.screen = "struckout";
         state.struckout = {
@@ -1098,8 +1194,7 @@
           ballsLeft: 12,
           hitTargets: []
         };
-        state.pitchStep = "zone";
-        state.selectedPitch = { zoneId: null, type: null, speed: null };
+        resetPitchSelection();
         render();
       }
 
@@ -1111,8 +1206,7 @@
           hits: 0,
           homeruns: 0
         };
-        state.batStep = "zone";
-        state.selectedBat = { zoneId: null, swing: null };
+        resetBatSelection();
         render();
       }
 
@@ -1131,32 +1225,31 @@
           inningHits: 0,
           batterHand: Math.random() < 0.7 ? "右打" : "左打"
         };
-        state.pitchStep = "zone";
-        state.selectedPitch = { zoneId: null, type: null, speed: null };
+        resetPitchSelection();
         render();
       }
 
       /* =========================================================
-       * 6. 3×3ストライクゾーンパネル生成（弱視・全盲対応）
+       * 7. コース選択グリッドパネル（ストライク3×3 / ボール3×2）
        * ========================================================= */
-      function createZoneGridPanel(batterHand, onSelectZone, disabledIds = []) {
+      function createZoneGridPanel(zoneList, rowsCount, batterHand, onSelectZone, disabledIds = []) {
         const wrapper = document.createElement("div");
         wrapper.className = "zone-wrapper";
 
         const grid = document.createElement("div");
         grid.className = "zone-grid";
         grid.setAttribute("role", "grid");
-        grid.setAttribute("aria-label", "ストライクゾーン 3行3列");
+        grid.setAttribute("aria-label", `コース選択 ${rowsCount}行3列`);
 
         const cellButtons = [];
 
-        for (let r = 0; r < 3; r++) {
+        for (let r = 0; r < rowsCount; r++) {
           const rowDiv = document.createElement("div");
           rowDiv.setAttribute("role", "row");
           rowDiv.style.display = "contents";
 
           for (let c = 0; c < 3; c++) {
-            const z = ZONES_9.find(item => item.row === r && item.col === c);
+            const z = zoneList.find(item => item.row === r && item.col === c);
             const label = getZoneLabel(z.id, batterHand);
             const isHit = disabledIds.includes(z.id);
 
@@ -1167,9 +1260,10 @@
             btn.dataset.row = String(r);
             btn.dataset.col = String(c);
 
+            const displayNum = z.id < 100 ? z.id : (r * 3 + c + 1);
             const statusNote = isHit ? "（抜済）" : "";
-            btn.setAttribute("aria-label", `${z.id}番 ${label}${statusNote}`);
-            btn.innerHTML = `<span class="zone-num">${z.id}${isHit ? "済" : ""}</span><span>${label}</span>`;
+            btn.setAttribute("aria-label", `${displayNum}番 ${label}${statusNote}`);
+            btn.innerHTML = `<span class="zone-num">${displayNum}${isHit ? "済" : ""}</span><span>${label}</span>`;
 
             btn.onclick = () => onSelectZone(z.id);
 
@@ -1177,7 +1271,7 @@
               let nr = r;
               let nc = c;
               if (e.key === "ArrowUp") nr = Math.max(0, r - 1);
-              else if (e.key === "ArrowDown") nr = Math.min(2, r + 1);
+              else if (e.key === "ArrowDown") nr = Math.min(rowsCount - 1, r + 1);
               else if (e.key === "ArrowLeft") nc = Math.max(0, c - 1);
               else if (e.key === "ArrowRight") nc = Math.min(2, c + 1);
               else return;
@@ -1198,7 +1292,8 @@
       }
 
       /* =========================================================
-       * 7. 守備側コマンドステップ（コース→球種→球速→投げる）
+       * 8. 守備（投球）選択ステップ
+       *    1.球種 -> 2.ストライク又はボール -> 3.コース -> 4.球速 -> 5.投げる
        * ========================================================= */
       function buildPitchPromptHeader(nextActionText) {
         if (state.screen === "struckout") {
@@ -1214,21 +1309,11 @@
         const batterHand = state.screen === "struckout" ? "右打" : state.game.batterHand;
         const disabledIds = state.screen === "struckout" ? state.struckout.hitTargets : [];
 
-        if (state.pitchStep === "zone") {
+        // ステップ1：球種の選択
+        if (state.pitchStep === "type") {
           if (!skipLogReset) {
-            updateLog(buildPitchPromptHeader("コース選択"));
+            updateLog(buildPitchPromptHeader("球種選択"));
           }
-          const grid = createZoneGridPanel(batterHand, (zoneId) => {
-            state.selectedPitch.zoneId = zoneId;
-            state.pitchStep = "type";
-            renderPitchControlStep(false);
-          }, disabledIds);
-          controlPanel.appendChild(grid);
-
-        } else if (state.pitchStep === "type") {
-          const zLabel = getZoneLabel(state.selectedPitch.zoneId, batterHand);
-          updateLog(`${buildPitchPromptHeader("球種選択")}\n選択中コース：${zLabel}`);
-
           const stack = document.createElement("div");
           stack.className = "btn-stack";
 
@@ -1238,26 +1323,91 @@
             btn.textContent = pt.name;
             btn.onclick = () => {
               state.selectedPitch.type = pt;
-              state.pitchStep = "speed";
+              // ストラックアウトは常にストライクゾーンの的を狙うが、仕様統一のためストライク／ボール選択も選択可能にする
+              state.pitchStep = "intent";
               renderPitchControlStep(false);
             };
             stack.appendChild(btn);
           });
+          controlPanel.appendChild(stack);
+
+        // ステップ2：ストライク又はボールの選択
+        } else if (state.pitchStep === "intent") {
+          updateLog(`${buildPitchPromptHeader("ストライク又はボール選択")}\n選択中：${state.selectedPitch.type.name}`);
+          const stack = document.createElement("div");
+          stack.className = "btn-stack";
+
+          const strikeBtn = document.createElement("button");
+          strikeBtn.type = "button";
+          strikeBtn.textContent = "ストライク";
+          strikeBtn.onclick = () => {
+            state.selectedPitch.intent = "strike";
+            state.pitchStep = "zone";
+            renderPitchControlStep(false);
+          };
+
+          const ballBtn = document.createElement("button");
+          ballBtn.type = "button";
+          ballBtn.textContent = "ボール";
+          ballBtn.onclick = () => {
+            state.selectedPitch.intent = "ball";
+            state.pitchStep = "zone";
+            renderPitchControlStep(false);
+          };
 
           const backBtn = document.createElement("button");
           backBtn.type = "button";
           backBtn.className = "back-btn";
-          backBtn.textContent = "コース選択へ戻る";
+          backBtn.textContent = "球種選択へ戻る";
           backBtn.onclick = () => {
-            state.pitchStep = "zone";
+            state.pitchStep = "type";
+            renderPitchControlStep(false);
+          };
+
+          stack.appendChild(strikeBtn);
+          stack.appendChild(ballBtn);
+          stack.appendChild(backBtn);
+          controlPanel.appendChild(stack);
+
+        // ステップ3：コース選択（ストライク3×3 / ボール3×2）
+        } else if (state.pitchStep === "zone") {
+          const intentLabel = state.selectedPitch.intent === "strike" ? "ストライク" : "ボール";
+          updateLog(`${buildPitchPromptHeader("コース選択")}\n選択中：${state.selectedPitch.type.name} ／ ${intentLabel}`);
+
+          if (state.selectedPitch.intent === "strike") {
+            const grid = createZoneGridPanel(STRIKE_ZONES, 3, batterHand, (zoneId) => {
+              state.selectedPitch.zoneId = zoneId;
+              state.pitchStep = "speed";
+              renderPitchControlStep(false);
+            }, disabledIds);
+            controlPanel.appendChild(grid);
+          } else {
+            const grid = createZoneGridPanel(BALL_ZONES, 2, batterHand, (zoneId) => {
+              state.selectedPitch.zoneId = zoneId;
+              state.pitchStep = "speed";
+              renderPitchControlStep(false);
+            }, []);
+            controlPanel.appendChild(grid);
+          }
+
+          const stack = document.createElement("div");
+          stack.className = "btn-stack";
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "back-btn";
+          backBtn.textContent = "ストライク又はボール選択へ戻る";
+          backBtn.onclick = () => {
+            state.pitchStep = "intent";
             renderPitchControlStep(false);
           };
           stack.appendChild(backBtn);
           controlPanel.appendChild(stack);
 
+        // ステップ4：球速選択（高速・普通・減速）
         } else if (state.pitchStep === "speed") {
+          const intentLabel = state.selectedPitch.intent === "strike" ? "ストライク" : "ボール";
           const zLabel = getZoneLabel(state.selectedPitch.zoneId, batterHand);
-          updateLog(`${buildPitchPromptHeader("球速選択")}\n選択中：${zLabel} ／ ${state.selectedPitch.type.name}`);
+          updateLog(`${buildPitchPromptHeader("球速選択")}\n選択中：${state.selectedPitch.type.name} ／ ${intentLabel} ／ ${zLabel}`);
 
           const stack = document.createElement("div");
           stack.className = "btn-stack";
@@ -1277,17 +1427,19 @@
           const backBtn = document.createElement("button");
           backBtn.type = "button";
           backBtn.className = "back-btn";
-          backBtn.textContent = "球種選択へ戻る";
+          backBtn.textContent = "コース選択へ戻る";
           backBtn.onclick = () => {
-            state.pitchStep = "type";
+            state.pitchStep = "zone";
             renderPitchControlStep(false);
           };
           stack.appendChild(backBtn);
           controlPanel.appendChild(stack);
 
+        // ステップ5：投球確認
         } else if (state.pitchStep === "confirm") {
+          const intentLabel = state.selectedPitch.intent === "strike" ? "ストライク" : "ボール";
           const zLabel = getZoneLabel(state.selectedPitch.zoneId, batterHand);
-          updateLog(`${buildPitchPromptHeader("投球")}\n内容：${zLabel} ／ ${state.selectedPitch.type.name} ／ ${state.selectedPitch.speed.name}`);
+          updateLog(`${buildPitchPromptHeader("投球")}\n内容：${state.selectedPitch.type.name} ／ ${intentLabel} ／ ${zLabel} ／ ${state.selectedPitch.speed.name}`);
 
           const stack = document.createElement("div");
           stack.className = "btn-stack";
@@ -1314,7 +1466,8 @@
       }
 
       /* =========================================================
-       * 8. 攻撃側コマンドステップ（コース→スイング→打つ）
+       * 9. 攻撃（スイング）選択ステップ
+       *    1.スイング選択 -> 2.球種狙い -> 3.コース -> 4.球速 -> 5.打つ
        * ========================================================= */
       function buildBatPromptHeader(nextActionText) {
         if (state.screen === "batting") {
@@ -1329,30 +1482,100 @@
         clearControlPanel();
         const batterHand = state.player.hand;
 
-        if (state.batStep === "zone") {
+        // ステップ1：スイング選択（長打狙い／単打狙い／犠牲バント／犠牲フライ／待つ／空振り）
+        if (state.batStep === "swing") {
           if (!skipLogReset) {
-            updateLog(buildBatPromptHeader("コース選択"));
+            updateLog(buildBatPromptHeader("スイング選択"));
           }
-          const grid = createZoneGridPanel(batterHand, (zoneId) => {
-            state.selectedBat.zoneId = zoneId;
-            state.batStep = "swing";
-            renderBatControlStep(false);
-          });
-          controlPanel.appendChild(grid);
-
-        } else if (state.batStep === "swing") {
-          const zLabel = getZoneLabel(state.selectedBat.zoneId, batterHand);
-          updateLog(`${buildBatPromptHeader("スイング選択")}\n狙いコース：${zLabel}`);
-
           const stack = document.createElement("div");
           stack.className = "btn-stack";
 
-          SWING_TYPES.forEach(sw => {
+          SWING_ACTIONS.forEach(sw => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.textContent = sw.name;
             btn.onclick = () => {
               state.selectedBat.swing = sw;
+              if (sw.needsTarget) {
+                state.batStep = "type";
+              } else {
+                state.selectedBat.type = null;
+                state.selectedBat.zoneId = null;
+                state.selectedBat.speed = null;
+                state.batStep = "confirm";
+              }
+              renderBatControlStep(false);
+            };
+            stack.appendChild(btn);
+          });
+          controlPanel.appendChild(stack);
+
+        // ステップ2：球種狙い
+        } else if (state.batStep === "type") {
+          updateLog(`${buildBatPromptHeader("球種狙い選択")}\n作戦：${state.selectedBat.swing.name}`);
+          const stack = document.createElement("div");
+          stack.className = "btn-stack";
+
+          PITCH_TYPES.forEach(pt => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = pt.name;
+            btn.onclick = () => {
+              state.selectedBat.type = pt;
+              state.batStep = "zone";
+              renderBatControlStep(false);
+            };
+            stack.appendChild(btn);
+          });
+
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "back-btn";
+          backBtn.textContent = "スイング選択へ戻る";
+          backBtn.onclick = () => {
+            state.batStep = "swing";
+            renderBatControlStep(false);
+          };
+          stack.appendChild(backBtn);
+          controlPanel.appendChild(stack);
+
+        // ステップ3：コース選択
+        } else if (state.batStep === "zone") {
+          updateLog(`${buildBatPromptHeader("コース選択")}\n選択中：${state.selectedBat.swing.name} ／ ${state.selectedBat.type.name}`);
+          const grid = createZoneGridPanel(STRIKE_ZONES, 3, batterHand, (zoneId) => {
+            state.selectedBat.zoneId = zoneId;
+            state.batStep = "speed";
+            renderBatControlStep(false);
+          });
+          controlPanel.appendChild(grid);
+
+          const stack = document.createElement("div");
+          stack.className = "btn-stack";
+          const backBtn = document.createElement("button");
+          backBtn.type = "button";
+          backBtn.className = "back-btn";
+          backBtn.textContent = "球種狙い選択へ戻る";
+          backBtn.onclick = () => {
+            state.batStep = "type";
+            renderBatControlStep(false);
+          };
+          stack.appendChild(backBtn);
+          controlPanel.appendChild(stack);
+
+        // ステップ4：球速選択（高速・普通・減速）
+        } else if (state.batStep === "speed") {
+          const zLabel = getZoneLabel(state.selectedBat.zoneId, batterHand);
+          updateLog(`${buildBatPromptHeader("球速選択")}\n選択中：${state.selectedBat.swing.name} ／ ${state.selectedBat.type.name} ／ ${zLabel}`);
+
+          const stack = document.createElement("div");
+          stack.className = "btn-stack";
+
+          PITCH_SPEEDS.forEach(sp => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = sp.name;
+            btn.onclick = () => {
+              state.selectedBat.speed = sp;
               state.batStep = "confirm";
               renderBatControlStep(false);
             };
@@ -1370,36 +1593,61 @@
           stack.appendChild(backBtn);
           controlPanel.appendChild(stack);
 
+        // ステップ5：打撃確認
         } else if (state.batStep === "confirm") {
-          const zLabel = getZoneLabel(state.selectedBat.zoneId, batterHand);
-          updateLog(`${buildBatPromptHeader("打撃")}\n内容：${zLabel} ／ ${state.selectedBat.swing.name}`);
-
+          const sw = state.selectedBat.swing;
           const stack = document.createElement("div");
           stack.className = "btn-stack";
 
-          const swingBtn = document.createElement("button");
-          swingBtn.type = "button";
-          swingBtn.className = "primary-action";
-          swingBtn.textContent = "打つ";
-          swingBtn.onclick = () => executeBat();
+          if (sw.needsTarget) {
+            const zLabel = getZoneLabel(state.selectedBat.zoneId, batterHand);
+            updateLog(`${buildBatPromptHeader("打撃")}\n内容：${sw.name} ／ ${state.selectedBat.type.name} ／ ${zLabel} ／ ${state.selectedBat.speed.name}`);
 
-          const backBtn = document.createElement("button");
-          backBtn.type = "button";
-          backBtn.className = "back-btn";
-          backBtn.textContent = "スイング選択へ戻る";
-          backBtn.onclick = () => {
-            state.batStep = "swing";
-            renderBatControlStep(false);
-          };
+            const swingBtn = document.createElement("button");
+            swingBtn.type = "button";
+            swingBtn.className = "primary-action";
+            swingBtn.textContent = sw.id === "bunt" ? "バントする" : "打つ";
+            swingBtn.onclick = () => executeBat();
 
-          stack.appendChild(swingBtn);
-          stack.appendChild(backBtn);
+            const backBtn = document.createElement("button");
+            backBtn.type = "button";
+            backBtn.className = "back-btn";
+            backBtn.textContent = "球速選択へ戻る";
+            backBtn.onclick = () => {
+              state.batStep = "speed";
+              renderBatControlStep(false);
+            };
+
+            stack.appendChild(swingBtn);
+            stack.appendChild(backBtn);
+          } else {
+            updateLog(`${buildBatPromptHeader("打撃")}\n内容：${sw.name}`);
+
+            const actionBtn = document.createElement("button");
+            actionBtn.type = "button";
+            actionBtn.className = "primary-action";
+            actionBtn.textContent = sw.id === "wait" ? "見送る" : "空振りする";
+            actionBtn.onclick = () => executeBat();
+
+            const backBtn = document.createElement("button");
+            backBtn.type = "button";
+            backBtn.className = "back-btn";
+            backBtn.textContent = "スイング選択へ戻る";
+            backBtn.onclick = () => {
+              state.batStep = "swing";
+              renderBatControlStep(false);
+            };
+
+            stack.appendChild(actionBtn);
+            stack.appendChild(backBtn);
+          }
+
           controlPanel.appendChild(stack);
         }
       }
 
       /* =========================================================
-       * 9. 投球・打撃の判定ロジック（1秒ディレイ＆効果音連動）
+       * 10. 投球・打撃の判定ロジック
        * ========================================================= */
       function executePitch() {
         if (state.isBusy) return;
@@ -1408,7 +1656,7 @@
 
         const speedId = state.selectedPitch.speed.id;
         SoundEngine.playPitchWhoosh(speedId);
-        updateLog("シュッ！ ボールを投げた！");
+        updateLog("ボールを投げた！");
 
         setTimeout(() => {
           state.isBusy = false;
@@ -1423,25 +1671,29 @@
       function resolveStruckoutPitch() {
         const s = state.struckout;
         const speedId = state.selectedPitch.speed.id;
+        const intent = state.selectedPitch.intent;
         const targetZone = state.selectedPitch.zoneId;
         const tech = state.player.stats.technique;
 
         SoundEngine.playMittCatch(speedId);
         s.ballsLeft--;
 
-        const hitChance = 0.58 + tech * 0.032;
-        const isAccurate = Math.random() < hitChance;
-
         let msg = "";
-        if (isAccurate) {
-          if (!s.hitTargets.includes(targetZone)) {
-            s.hitTargets.push(targetZone);
-            msg = `バシッ！ ${targetZone}番の的に命中！`;
-          } else {
-            msg = `バシッ！ ${targetZone}番に決まったが、すでに抜いた的だ。`;
-          }
+        if (intent === "ball") {
+          msg = "ボール球を外して的を外した！";
         } else {
-          msg = "バシッ！ コースが外れて的を外した！";
+          const hitChance = 0.58 + tech * 0.032;
+          const isAccurate = Math.random() < hitChance;
+          if (isAccurate) {
+            if (!s.hitTargets.includes(targetZone)) {
+              s.hitTargets.push(targetZone);
+              msg = `${targetZone}番の的に命中！`;
+            } else {
+              msg = `${targetZone}番に決まったが、すでに抜いた的だ。`;
+            }
+          } else {
+            msg = "コースが外れて的を外した！";
+          }
         }
 
         updateStatusBar();
@@ -1454,11 +1706,10 @@
           return;
         }
 
-        state.pitchStep = "zone";
-        state.selectedPitch = { zoneId: null, type: null, speed: null };
+        resetPitchSelection();
 
         updateLog(
-          `${msg}\nストラックアウト：残り${s.ballsLeft}球・抜いた的${s.totalTargets}枚中${s.hitTargets.length}枚\n次の操作：コース選択`
+          `${msg}\nストラックアウト：残り${s.ballsLeft}球・抜いた的${s.totalTargets}枚中${s.hitTargets.length}枚\n次の操作：球種選択`
         );
         renderPitchControlStep(true);
       }
@@ -1469,54 +1720,96 @@
         const tech = state.player.stats.technique;
         const clutchBonus = (g.runners[0] && g.runners[1] && g.runners[2]) ? state.player.stats.clutch * 0.02 : 0;
 
-        const cpuGuessZone = Math.floor(Math.random() * 9) + 1;
-        const zoneMatched = cpuGuessZone === p.zoneId;
+        // CPU打者の予測生成
+        const cpuGuess = {
+          swing: SWING_ACTIONS[Math.random() < 0.35 ? 0 : 1],
+          type: PITCH_TYPES[Math.floor(Math.random() * PITCH_TYPES.length)],
+          zoneId: Math.floor(Math.random() * 9) + 1,
+          speed: PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)]
+        };
 
-        const controlRate = 0.68 + tech * 0.025 + clutchBonus;
-        const inZone = Math.random() < controlRate;
+        const probs = calculateBattingProbabilities(cpuGuess, p, { technique: 5, power: 5, agility: 5 }, 0);
+        const controlRate = 0.70 + tech * 0.024 + clutchBonus;
+        const commandSuccess = Math.random() < controlRate;
 
         let resultLine = "";
         let inningChanged = false;
 
-        if (!inZone && !zoneMatched) {
-          SoundEngine.playMittCatch(p.speed.id);
-          g.balls++;
-          if (g.balls >= 4) {
-            resultLine = "バシッ！ ボール！ フォアボールで出塁を許した。";
-            advanceRunnersOnWalk();
-            resetCount();
+        // 意図が「ボール」の場合
+        if (p.intent === "ball") {
+          // ボール球に手を出す確率は低め
+          if (Math.random() < probs.contactChance * 0.45) {
+            SoundEngine.playBatCrack("single", p.speed.id);
+            if (Math.random() < probs.hitGivenContactChance * 0.7) {
+              resultLine = "ボール球をヒットにされた！";
+              g.inningHits++;
+              advanceRunnersOnHit(1, "cpu");
+              resetCount();
+            } else {
+              g.outs++;
+              resetCount();
+              resultLine = "ボール球を打たせてアウト！";
+            }
+          } else if (Math.random() < 0.22) {
+            SoundEngine.playMittCatch(p.speed.id);
+            g.strikes++;
+            if (g.strikes >= 3) {
+              g.outs++;
+              resetCount();
+              resultLine = "ボール球を振らせて空振り三振！ アウト！";
+            } else {
+              resultLine = "ボール球に手を出させてストライク！";
+            }
           } else {
-            resultLine = "バシッ！ ボール！";
-          }
-        } else if (zoneMatched && Math.random() < 0.42) {
-          const isBreaking = p.type.id !== "straight";
-          const hitProb = isBreaking ? 0.36 : 0.48;
-          SoundEngine.playBatCrack("meet", p.speed.id);
-
-          if (Math.random() < hitProb) {
-            resultLine = "カン！ ヒットを打たれた！";
-            g.inningHits++;
-            advanceRunnersOnHit(1, "cpu");
-            resetCount();
-          } else {
-            g.outs++;
-            resetCount();
-            resultLine = "カン！ 打ち取った！ アウト！";
+            SoundEngine.playMittCatch(p.speed.id);
+            g.balls++;
+            if (g.balls >= 4) {
+              resultLine = "ボール！ フォアボールで出塁を許した。";
+              advanceRunnersOnWalk();
+              resetCount();
+            } else {
+              resultLine = "ボール！";
+            }
           }
         } else {
-          if (zoneMatched && g.strikes < 2 && Math.random() < 0.4) {
-            SoundEngine.playBatCrack("meet", p.speed.id);
-            g.strikes++;
-            resultLine = "カン！ ファウル！";
+          // 意図が「ストライク」の場合（制球ミスするとボールになる可能性あり）
+          if (!commandSuccess && Math.random() < 0.45) {
+            SoundEngine.playMittCatch(p.speed.id);
+            g.balls++;
+            if (g.balls >= 4) {
+              resultLine = "制球が乱れてボール！ フォアボールで出塁を許した。";
+              advanceRunnersOnWalk();
+              resetCount();
+            } else {
+              resultLine = "わずかに外れてボール！";
+            }
+          } else if (Math.random() < probs.contactChance) {
+            SoundEngine.playBatCrack("single", p.speed.id);
+            const isBreaking = p.type.id !== "straight";
+            const hitProb = probs.hitGivenContactChance * (isBreaking ? 0.85 : 1.0);
+
+            if (Math.random() < hitProb) {
+              resultLine = "ヒットを打たれた！";
+              g.inningHits++;
+              advanceRunnersOnHit(1, "cpu");
+              resetCount();
+            } else if (g.strikes < 2 && Math.random() < 0.35) {
+              g.strikes++;
+              resultLine = "ファウル！";
+            } else {
+              g.outs++;
+              resetCount();
+              resultLine = "打ち取った！ アウト！";
+            }
           } else {
             SoundEngine.playMittCatch(p.speed.id);
             g.strikes++;
             if (g.strikes >= 3) {
               g.outs++;
               resetCount();
-              resultLine = "バシッ！ ストライク！ バッターアウト！";
+              resultLine = "ストライク！ バッターアウト！";
             } else {
-              resultLine = "バシッ！ ストライク！";
+              resultLine = "ストライク！";
             }
           }
         }
@@ -1532,11 +1825,23 @@
           return;
         }
 
-        state.pitchStep = "zone";
-        state.selectedPitch = { zoneId: null, type: null, speed: null };
+        resetPitchSelection();
 
-        updateLog(`${resultLine}\n${buildGameHeaderLines()}\n相手打者：${g.batterHand}\n次の操作：コース選択`);
+        updateLog(`${resultLine}\n${buildGameHeaderLines()}\n相手打者：${g.batterHand}\n次の操作：球種選択`);
         renderPitchControlStep(true);
+      }
+
+      function generateCpuPitch() {
+        const type = PITCH_TYPES[Math.floor(Math.random() * PITCH_TYPES.length)];
+        const speed = PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)];
+        const isBall = Math.random() < 0.32;
+        if (isBall) {
+          const bz = BALL_ZONES[Math.floor(Math.random() * BALL_ZONES.length)];
+          return { type, intent: "ball", zoneId: bz.id, speed };
+        } else {
+          const sz = STRIKE_ZONES[Math.floor(Math.random() * STRIKE_ZONES.length)];
+          return { type, intent: "strike", zoneId: sz.id, speed };
+        }
       }
 
       function executeBat() {
@@ -1544,47 +1849,58 @@
         state.isBusy = true;
         clearControlPanel();
 
-        const cpuSpeedObj = PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)];
-        SoundEngine.playPitchWhoosh(cpuSpeedObj.id);
-        updateLog("シュッ！ ピッチャーが投げた！");
+        const cpuPitch = generateCpuPitch();
+        SoundEngine.playPitchWhoosh(cpuPitch.speed.id);
+        updateLog("ピッチャーが投げた！");
 
         setTimeout(() => {
           state.isBusy = false;
           if (state.screen === "batting") {
-            resolveBattingCenterSwing(cpuSpeedObj);
+            resolveBattingCenterSwing(cpuPitch);
           } else if (state.screen === "game") {
-            resolveGameOffenseSwing(cpuSpeedObj);
+            resolveGameOffenseSwing(cpuPitch);
           }
         }, 1000);
       }
 
-      function resolveBattingCenterSwing(cpuSpeedObj) {
+      function resolveBattingCenterSwing(cpuPitch) {
         const b = state.batting;
         const bat = state.selectedBat;
-        const cpuZone = Math.floor(Math.random() * 9) + 1;
-        const isMatch = cpuZone === bat.zoneId;
-        const tech = state.player.stats.technique;
-        const power = state.player.stats.power;
+        const swingId = bat.swing.id;
 
         b.ballsLeft--;
         let resultMsg = "";
 
-        const hitThreshold = (isMatch ? 0.65 : 0.28) + tech * 0.025 + (bat.swing.id === "meet" ? 0.10 : -0.05);
-
-        if (Math.random() < hitThreshold) {
-          SoundEngine.playBatCrack(bat.swing.id, cpuSpeedObj.id);
-          const hrThreshold = (bat.swing.id === "power" ? 0.25 : 0.08) + power * 0.025;
-          if (Math.random() < hrThreshold) {
-            b.hits++;
-            b.homeruns++;
-            resultMsg = "カン！！ ホームラン！！";
-          } else {
-            b.hits++;
-            resultMsg = "カン！ ヒット！";
-          }
+        if (swingId === "wait") {
+          SoundEngine.playMittCatch(cpuPitch.speed.id);
+          resultMsg = cpuPitch.intent === "ball" ? "見送ってボール！" : "見送ってストライク！";
+        } else if (swingId === "whiff") {
+          SoundEngine.playMittCatch(cpuPitch.speed.id);
+          resultMsg = "空振り・ストライク！";
         } else {
-          SoundEngine.playMittCatch(cpuSpeedObj.id);
-          resultMsg = "バシッ！ 空振り・ストライク！";
+          const probs = calculateBattingProbabilities(bat, cpuPitch, state.player.stats, 0);
+          if (Math.random() < probs.contactChance) {
+            SoundEngine.playBatCrack(swingId, cpuPitch.speed.id);
+            if (swingId === "bunt") {
+              resultMsg = "バント成功！ 転がした！";
+            } else if (swingId === "sacfly") {
+              resultMsg = "外野へ大きなフライを打ち上げた！";
+            } else if (Math.random() < probs.hitGivenContactChance) {
+              if (Math.random() < probs.hrGivenHitChance) {
+                b.hits++;
+                b.homeruns++;
+                resultMsg = "ホームラン！！";
+              } else {
+                b.hits++;
+                resultMsg = "ヒット！";
+              }
+            } else {
+              resultMsg = "凡打・アウト！";
+            }
+          } else {
+            SoundEngine.playMittCatch(cpuPitch.speed.id);
+            resultMsg = "空振り・ストライク！";
+          }
         }
 
         updateStatusBar();
@@ -1596,63 +1912,133 @@
           return;
         }
 
-        state.batStep = "zone";
-        state.selectedBat = { zoneId: null, swing: null };
+        resetBatSelection();
 
         updateLog(
-          `${resultMsg}\nバッティングセンター：残り${b.ballsLeft}球・安打${b.hits}本\n次の操作：コース選択`
+          `${resultMsg}\nバッティングセンター：残り${b.ballsLeft}球・安打${b.hits}本\n次の操作：スイング選択`
         );
         renderBatControlStep(true);
       }
 
-      function resolveGameOffenseSwing(cpuSpeedObj) {
+      function resolveGameOffenseSwing(cpuPitch) {
         const g = state.game;
         const bat = state.selectedBat;
-        const cpuZone = Math.floor(Math.random() * 9) + 1;
-        const isMatch = cpuZone === bat.zoneId;
-        const tech = state.player.stats.technique;
-        const power = state.player.stats.power;
+        const swingId = bat.swing.id;
 
         const isClutch = (g.inning === g.maxInnings && g.playerScore < g.cpuScore) || (g.runners[0] && g.runners[1] && g.runners[2]);
         const clutchBonus = isClutch ? state.player.stats.clutch * 0.025 : 0;
 
-        const contactRate = (isMatch ? 0.62 : 0.26) + tech * 0.025 + clutchBonus + (bat.swing.id === "meet" ? 0.10 : -0.06);
         let resultLine = "";
 
-        if (Math.random() < contactRate) {
-          SoundEngine.playBatCrack(bat.swing.id, cpuSpeedObj.id);
-          const outcomeRoll = Math.random();
-          const hrRate = (bat.swing.id === "power" ? 0.20 : 0.06) + power * 0.02 + clutchBonus;
-          const hitRate = 0.48 + tech * 0.02;
-
-          if (outcomeRoll < hrRate) {
-            const runs = 1 + g.runners.filter(Boolean).length;
-            g.playerScore += runs;
-            g.runners = [false, false, false];
-            resetCount();
-            resultLine = `カン！！ ホームラン！！ ${runs}点追加！`;
-          } else if (outcomeRoll < hrRate + hitRate) {
-            g.inningHits++;
-            advanceRunnersOnHit(1, "player");
-            resetCount();
-            resultLine = "カン！ ヒット！";
-          } else if (g.strikes < 2 && Math.random() < 0.5) {
-            g.strikes++;
-            resultLine = "カン！ ファウル！";
+        // 1. 「待つ」選択時
+        if (swingId === "wait") {
+          SoundEngine.playMittCatch(cpuPitch.speed.id);
+          if (cpuPitch.intent === "ball") {
+            g.balls++;
+            if (g.balls >= 4) {
+              resultLine = "よく見極めた！ フォアボールで出塁！";
+              advanceRunnersOnWalkPlayer();
+              resetCount();
+            } else {
+              resultLine = "見送ってボール！";
+            }
           } else {
-            g.outs++;
-            resetCount();
-            resultLine = "カン！ 野手に捕られた！ アウト！";
+            g.strikes++;
+            if (g.strikes >= 3) {
+              g.outs++;
+              resetCount();
+              resultLine = "見逃し三振！ アウト！";
+            } else {
+              resultLine = "見送ってストライク！";
+            }
           }
-        } else {
-          SoundEngine.playMittCatch(cpuSpeedObj.id);
+
+        // 2. 「空振り」選択時
+        } else if (swingId === "whiff") {
+          SoundEngine.playMittCatch(cpuPitch.speed.id);
           g.strikes++;
           if (g.strikes >= 3) {
             g.outs++;
             resetCount();
-            resultLine = "バシッ！ 空振り三振！ アウト！";
+            resultLine = "空振り三振！ アウト！";
           } else {
-            resultLine = "バシッ！ ストライク！";
+            resultLine = "空振り！ ストライク！";
+          }
+
+        // 3. スイング・バント選択時
+        } else {
+          const probs = calculateBattingProbabilities(bat, cpuPitch, state.player.stats, clutchBonus);
+
+          if (Math.random() < probs.contactChance) {
+            SoundEngine.playBatCrack(swingId, cpuPitch.speed.id);
+
+            // 犠牲バント
+            if (swingId === "bunt") {
+              const hasRunner = g.runners[0] || g.runners[1] || g.runners[2];
+              g.outs++;
+              resetCount();
+              if (hasRunner && g.outs < 3) {
+                let scored = 0;
+                if (g.runners[2]) scored++;
+                g.runners[2] = g.runners[1];
+                g.runners[1] = g.runners[0];
+                g.runners[0] = false;
+                if (scored > 0) {
+                  g.playerScore += scored;
+                  resultLine = `スクイズ・犠牲バント成功！ 1点追加！（1アウト）`;
+                } else {
+                  resultLine = "犠牲バント成功！ ランナー進塁！";
+                }
+              } else {
+                resultLine = "バントを転がしたがアウト！";
+              }
+
+            // 犠牲フライ
+            } else if (swingId === "sacfly") {
+              g.outs++;
+              resetCount();
+              if (g.runners[2] && g.outs < 3) {
+                g.runners[2] = false;
+                g.playerScore += 1;
+                resultLine = "犠牲フライ成功！ 3塁ランナー生還で1点追加！";
+              } else {
+                resultLine = "外野フライに倒れてアウト！";
+              }
+
+            // 長打狙い・単打狙い
+            } else {
+              if (Math.random() < probs.hitGivenContactChance) {
+                if (Math.random() < probs.hrGivenHitChance) {
+                  const runs = 1 + g.runners.filter(Boolean).length;
+                  g.playerScore += runs;
+                  g.runners = [false, false, false];
+                  resetCount();
+                  resultLine = `ホームラン！！ ${runs}点追加！`;
+                } else {
+                  g.inningHits++;
+                  advanceRunnersOnHit(1, "player");
+                  resetCount();
+                  resultLine = "ヒット！";
+                }
+              } else if (g.strikes < 2 && Math.random() < 0.45) {
+                g.strikes++;
+                resultLine = "ファウル！";
+              } else {
+                g.outs++;
+                resetCount();
+                resultLine = "野手に捕られた！ アウト！";
+              }
+            }
+          } else {
+            SoundEngine.playMittCatch(cpuPitch.speed.id);
+            g.strikes++;
+            if (g.strikes >= 3) {
+              g.outs++;
+              resetCount();
+              resultLine = "空振り三振！ アウト！";
+            } else {
+              resultLine = "ストライク！";
+            }
           }
         }
 
@@ -1670,15 +2056,14 @@
           return;
         }
 
-        state.batStep = "zone";
-        state.selectedBat = { zoneId: null, swing: null };
+        resetBatSelection();
 
-        updateLog(`${resultLine}\n${buildGameHeaderLines()}\n次の操作：コース選択`);
+        updateLog(`${resultLine}\n${buildGameHeaderLines()}\n次の操作：スイング選択`);
         renderBatControlStep(true);
       }
 
       /* =========================================================
-       * 10. ランナー進塁・3アウト攻守交代・試合終了処理
+       * 11. ランナー進塁・3アウト攻守交代・試合終了処理
        * ========================================================= */
       function resetCount() {
         state.game.strikes = 0;
@@ -1712,6 +2097,19 @@
         }
       }
 
+      function advanceRunnersOnWalkPlayer() {
+        const g = state.game;
+        if (g.runners[0] && g.runners[1] && g.runners[2]) {
+          g.playerScore += 1;
+        } else if (g.runners[0] && g.runners[1]) {
+          g.runners[2] = true;
+        } else if (g.runners[0]) {
+          g.runners[1] = true;
+        } else {
+          g.runners[0] = true;
+        }
+      }
+
       function handleThreeOuts(lastPlayText) {
         const g = state.game;
         g.outs = 0;
@@ -1728,10 +2126,9 @@
             return;
           }
           g.half = "bottom";
-          state.batStep = "zone";
-          state.selectedBat = { zoneId: null, swing: null };
+          resetBatSelection();
           updateStatusBar();
-          updateLog(`${lastPlayText}\n3アウト！ 攻守交代です。\n${buildGameHeaderLines()}\n次の操作：コース選択`);
+          updateLog(`${lastPlayText}\n3アウト！ 攻守交代です。\n${buildGameHeaderLines()}\n次の操作：スイング選択`);
           renderBatControlStep(true);
         } else {
           if (g.inning >= g.maxInnings) {
@@ -1743,15 +2140,13 @@
           g.inning++;
           g.half = "top";
           g.batterHand = Math.random() < 0.7 ? "右打" : "左打";
-          state.pitchStep = "zone";
-          state.selectedPitch = { zoneId: null, type: null, speed: null };
+          resetPitchSelection();
           updateStatusBar();
-          updateLog(`${lastPlayText}\n3アウト！ 攻守交代です。\n${buildGameHeaderLines()}\n相手打者：${g.batterHand}\n次の操作：コース選択`);
+          updateLog(`${lastPlayText}\n3アウト！ 攻守交代です。\n${buildGameHeaderLines()}\n相手打者：${g.batterHand}\n次の操作：球種選択`);
           renderPitchControlStep(true);
         }
       }
 
-      /* --- 結果画面 --- */
       let lastResultMessage = "";
       function showResultScreen(message) {
         lastResultMessage = message;
@@ -1789,7 +2184,7 @@
       }
 
       /* =========================================================
-       * 11. 画面下部設定バー イベントバインド
+       * 12. 画面下部設定バー イベントバインド
        * ========================================================= */
       const toggleTtsBtn = document.getElementById("toggleTtsBtn");
       const ttsRateSelect = document.getElementById("ttsRateSelect");
