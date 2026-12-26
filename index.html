@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ベースボールtext Ver 1.9</title>
+  <title>ベースボールtext Ver 2.2</title>
   <style>
     :root {
       --bg-color: #000000;
@@ -13,349 +13,100 @@
       --border-color: #ffffff;
       --accent-yellow: #ffea00;
       --accent-cyan: #00e5ff;
+      --accent-green: #00e676;
       --focus-bg: #ffea00;
       --focus-text: #000000;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
-      margin: 0;
-      padding: 0;
+      margin: 0; padding: 0;
       background-color: var(--bg-color);
       color: var(--text-color);
       font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
-      line-height: 1.55;
-      font-size: 18px;
+      line-height: 1.55; font-size: 18px;
     }
 
-    body {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      padding-bottom: 120px;
-    }
+    body { display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 120px; }
 
     #appHeader {
       border-bottom: 2px solid var(--border-color);
       padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       background-color: #080808;
     }
+    #appHeader.hidden { display: none !important; }
+    #appHeader h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.05em; }
+    #headerPlayerBadge { font-size: 0.95rem; border: 1px solid var(--border-color); padding: 4px 10px; }
 
-    #appHeader.hidden {
-      display: none !important;
-    }
+    main { width: 100%; max-width: 820px; margin: 0 auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
 
-    #appHeader h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: 0.05em;
-    }
+    #logWindow { background-color: var(--panel-bg); border: 3px solid var(--border-color); padding: 14px 16px; min-height: 125px; outline: none; }
+    #logWindow:focus { border-color: var(--accent-yellow); box-shadow: 0 0 0 3px rgba(255, 234, 0, 0.35); }
+    #logContent { margin: 0; font-size: 1.15rem; font-weight: 600; white-space: pre-line; word-break: break-word; }
 
-    #headerPlayerBadge {
-      font-size: 0.95rem;
-      border: 1px solid var(--border-color);
-      padding: 4px 10px;
-    }
-
-    main {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      flex: 1;
-    }
-
-    #logWindow {
-      background-color: var(--panel-bg);
-      border: 3px solid var(--border-color);
-      padding: 14px 16px;
-      min-height: 125px;
-      outline: none;
-    }
-
-    #logWindow:focus {
-      border-color: var(--accent-yellow);
-      box-shadow: 0 0 0 3px rgba(255, 234, 0, 0.35);
-    }
-
-    #logContent {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 600;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-
-    #controlPanel {
-      background-color: var(--panel-bg);
-      border: 2px solid var(--border-color);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
+    #controlPanel { background-color: var(--panel-bg); border: 2px solid var(--border-color); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
     button {
-      font-family: inherit;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text-color);
-      background-color: #141414;
-      border: 3px solid var(--border-color);
-      padding: 13px 16px;
-      cursor: pointer;
-      text-align: center;
-      width: 100%;
-      border-radius: 4px;
-      transition: background-color 0.08s, color 0.08s;
+      font-family: inherit; font-size: 1.1rem; font-weight: 700;
+      color: var(--text-color); background-color: #141414;
+      border: 3px solid var(--border-color); padding: 13px 16px;
+      cursor: pointer; text-align: center; width: 100%; border-radius: 4px;
     }
+    button:hover, button:focus-visible { background-color: var(--focus-bg); color: var(--focus-text); border-color: var(--focus-bg); outline: 3px solid #ffffff; outline-offset: 2px; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary-action { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+    button.primary-action:hover, button.primary-action:focus-visible { background-color: var(--focus-bg); color: var(--focus-text); }
+    button.back-btn { border-style: dashed; font-size: 1rem; padding: 10px 14px; margin-top: 4px; }
 
-    button:hover,
-    button:focus-visible {
-      background-color: var(--focus-bg);
-      color: var(--focus-text);
-      border-color: var(--focus-bg);
-      outline: 3px solid #ffffff;
-      outline-offset: 2px;
-    }
+    .stage-card { border: 2px solid #666; padding: 12px; background-color: #111; margin-bottom: 10px; }
+    .stage-card.active { border-color: var(--accent-yellow); }
+    .stage-card.unlocked { border-color: var(--accent-green); }
+    .stage-title { font-weight: 800; font-size: 1.08rem; color: var(--accent-cyan); }
+    .stage-meta { font-size: 0.94rem; color: var(--muted-text); margin: 4px 0 8px; }
 
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    input[type="text"], input[type="number"], select { font-family: inherit; font-size: 1.05rem; padding: 10px 12px; background-color: #000000; color: #ffffff; border: 2px solid #ffffff; width: 100%; }
 
-    button.primary-action {
-      border-color: var(--accent-yellow);
-      color: var(--accent-yellow);
-    }
+    .bonus-box { border: 2px solid var(--accent-cyan); padding: 10px 12px; margin-bottom: 12px; background-color: #061216; }
+    .bonus-summary { font-weight: 800; color: var(--accent-yellow); margin-bottom: 8px; }
+    .stat-row { display: flex; align-items: center; justify-content: space-between; border: 1px solid #555; padding: 8px 10px; gap: 8px; }
+    .stat-controls { display: flex; align-items: center; gap: 8px; }
+    .stat-controls button { width: 44px; padding: 6px 0; }
+    .stat-val { min-width: 28px; text-align: center; font-weight: 800; }
 
-    button.primary-action:hover,
-    button.primary-action:focus-visible {
-      background-color: var(--focus-bg);
-      color: var(--focus-text);
-    }
+    .roster-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 8px; }
+    .roster-table th, .roster-table td { border: 1px solid #777; padding: 6px; text-align: left; }
+    .roster-table th { background-color: #1c1c1c; color: var(--accent-yellow); }
 
-    button.back-btn {
-      border-style: dashed;
-      font-size: 1rem;
-      padding: 10px 14px;
-      margin-top: 4px;
-    }
+    #statusBar { background-color: #0a0a0a; border: 2px solid #888888; padding: 10px 14px; font-size: 0.98rem; color: var(--muted-text); }
+    #statusBar.hidden { display: none; }
 
-    .zone-wrapper {
-      width: 100%;
-      max-width: 460px;
-      margin: 0 auto;
-    }
-
-    .zone-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      border: 4px solid var(--accent-yellow);
-      padding: 8px;
-      background-color: #000000;
-    }
-
-    .zone-cell {
-      aspect-ratio: 1.25 / 1;
-      min-height: 76px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 6px 4px;
-      border: 3px solid var(--border-color);
-      background-color: #111111;
-      color: #ffffff;
-      font-size: 0.96rem;
-      line-height: 1.25;
-    }
-
-    .zone-cell .zone-num {
-      font-size: 1.12rem;
-      font-weight: 800;
-      color: var(--accent-cyan);
-    }
-
-    .zone-cell:hover .zone-num,
-    .zone-cell:focus-visible .zone-num {
-      color: #000000;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .form-group label {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    input[type="text"],
-    select {
-      font-family: inherit;
-      font-size: 1.05rem;
-      padding: 10px 12px;
-      background-color: #000000;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      width: 100%;
-    }
-
-    input[type="text"]:focus,
-    select:focus {
-      outline: 3px solid var(--accent-yellow);
-      border-color: var(--accent-yellow);
-    }
-
-    .stat-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border: 1px solid #555;
-      padding: 8px 10px;
-      gap: 8px;
-    }
-
-    .stat-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .stat-controls button {
-      width: 44px;
-      padding: 6px 0;
-      font-size: 1.1rem;
-    }
-
-    .stat-val {
-      min-width: 28px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 1.1rem;
-    }
-
-    .roster-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-      margin-top: 8px;
-    }
-
-    .roster-table th,
-    .roster-table td {
-      border: 1px solid #777;
-      padding: 6px 8px;
-      text-align: left;
-    }
-
-    .roster-table th {
-      background-color: #1c1c1c;
-      color: var(--accent-yellow);
-    }
-
-    #statusBar {
-      background-color: #0a0a0a;
-      border: 2px solid #888888;
-      padding: 10px 14px;
-      font-size: 0.98rem;
-      color: var(--muted-text);
-    }
-
-    #statusBar.hidden {
-      display: none;
-    }
-
-    #settingsFooter {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background-color: #050505;
-      border-top: 3px solid var(--border-color);
-      padding: 8px 12px;
-      z-index: 100;
-    }
-
-    .footer-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .footer-inner button {
-      width: auto;
-      flex: 1 1 110px;
-      padding: 8px 8px;
-      font-size: 0.9rem;
-      border-width: 2px;
-    }
-
-    .rate-control {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex: 1 1 140px;
-    }
-
-    .rate-control label {
-      font-size: 0.85rem;
-      white-space: nowrap;
-      font-weight: 700;
-    }
-
-    .rate-control select {
-      padding: 6px 6px;
-      font-size: 0.9rem;
-    }
+    #settingsFooter { position: fixed; bottom: 0; left: 0; right: 0; background-color: #050505; border-top: 3px solid var(--border-color); padding: 8px 12px; z-index: 100; }
+    .footer-inner { max-width: 820px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; }
+    .footer-inner button { width: auto; flex: 1 1 110px; padding: 8px; font-size: 0.9rem; border-width: 2px; }
+    .rate-control { display: flex; align-items: center; gap: 4px; flex: 1 1 130px; }
+    .rate-control select { padding: 6px; font-size: 0.9rem; }
   </style>
 </head>
 <body>
 
   <header id="appHeader">
     <h1>ベースボールtext</h1>
-    <div id="headerPlayerBadge">選手：標準選手（右投右打）</div>
+    <div id="headerPlayerBadge">選手：標準選手（17歳・標準型・地域リーグ）</div>
   </header>
 
   <main>
     <section id="logWindow" tabindex="-1" aria-label="実況ログ">
-      <p id="logContent">ベースボールtext へようこそ。
-操作を選択してください。</p>
+      <p id="logContent">ベースボールtext へようこそ。</p>
     </section>
-
     <section id="controlPanel" aria-label="操作パネル"></section>
-
     <section id="statusBar" class="hidden" aria-label="モードおよび試合状況"></section>
   </main>
 
-  <footer id="settingsFooter" aria-label="音声・BGM・セーブ・タイトル操作">
+  <footer id="settingsFooter">
     <div class="footer-inner">
       <button type="button" id="toggleTtsBtn" aria-pressed="true">読み上げ：オン</button>
       <div class="rate-control">
@@ -378,1726 +129,486 @@
     (() => {
       "use strict";
 
-      const SAVE_KEY = "baseball_text_save_v19";
+      const SAVE_KEY = "baseball_text_save_v22";
+
+      const GROWTH_TYPES = {
+        early:    { id: "early",    name: "早熟型" },
+        standard: { id: "standard", name: "標準型" },
+        late:     { id: "late",     name: "晩成型" }
+      };
+
+      const STAGE_DEFS = [
+        { id: "regional", name: "地域リーグ",   difficulty: 0.00, checkUnlock: () => true, reqText: "初期解放" },
+        { id: "koshien",  name: "甲子園",         difficulty: 0.05, checkUnlock: (p, r) => r.wins >= 2 && p.age <= 19, reqText: "2勝以上 かつ 19歳以下" },
+        { id: "pro",      name: "プロ野球",       difficulty: 0.12, checkUnlock: (p, r) => r.wins >= 5 && (p.stats.technique + p.stats.clutch) >= 12, reqText: "5勝以上 かつ（技術＋勝負強さ）12以上" },
+        { id: "mlb",      name: "メジャーリーグ", difficulty: 0.20, checkUnlock: (p, r) => r.wins >= 10 && ((p.stats.power + p.stats.technique + p.stats.agility) / 3) >= 6.5, reqText: "10勝以上 かつ（筋力・技術・瞬発力）平均6.5以上" },
+        { id: "wbc",      name: "WBC",            difficulty: 0.28, checkUnlock: (p, r) => r.wins >= 16 && p.stats.clutch >= 7, reqText: "16勝以上 かつ 勝負強さ7以上" }
+      ];
 
       /* =========================================================
-       * 1. サウンド＆読み上げエンジン (Web Audio API & Web Speech)
+       * 1. サウンド（強化版歓声・拍手）＆読み上げ（実況除外・ノー変換）
        * ========================================================= */
       const SoundEngine = {
-        ctx: null,
-        bgmEnabled: true,
-        currentBgm: null,
-        bgmTimer: null,
-        stepIndex: 0,
-
+        ctx: null, bgmEnabled: true, currentBgm: null, bgmTimer: null, stepIndex: 0,
         ensureContext() {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioCtx();
-          }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume();
-          }
+          if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; this.ctx = new AudioCtx(); }
+          if (this.ctx.state === "suspended") this.ctx.resume();
         },
-
-        stopBgm() {
-          if (this.bgmTimer) {
-            clearInterval(this.bgmTimer);
-            this.bgmTimer = null;
-          }
-          this.currentBgm = null;
-        },
-
+        stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } this.currentBgm = null; },
         playBgm(type) {
-          if (!this.bgmEnabled) {
-            this.currentBgm = type;
-            return;
-          }
+          if (!this.bgmEnabled) { this.currentBgm = type; return; }
           if (this.currentBgm === type && this.bgmTimer) return;
-          this.stopBgm();
-          this.currentBgm = type;
-          this.ensureContext();
-          this.stepIndex = 0;
-
+          this.stopBgm(); this.currentBgm = type; this.ensureContext(); this.stepIndex = 0;
           const tracks = {
-            // タイトルBGM：スポーティー
-            title: {
-              tempo: 220, wave: "triangle", gain: 0.055,
-              notes: [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25, 587.33, 659.25, 523.25, 0, 523.25, 0]
-            },
-            // モード選択BGM：軽快でテンポ良い
-            mode: {
-              tempo: 175, wave: "sine", gain: 0.05,
-              notes: [587.33, 739.99, 880.00, 739.99, 659.25, 880.00, 987.77, 880.00, 739.99, 659.25, 587.33, 659.25, 739.99, 880.00, 739.99, 0]
-            },
-            // ストラックアウトBGM：集中・クールな緊張感
-            struckout: {
-              tempo: 230, wave: "square", gain: 0.028,
-              notes: [329.63, 0, 392.00, 0, 440.00, 392.00, 329.63, 0, 293.66, 0, 329.63, 0, 392.00, 329.63, 293.66, 0]
-            },
-            // バッティングセンターBGM：明るくポップで軽快
-            batting: {
-              tempo: 165, wave: "triangle", gain: 0.045,
-              notes: [659.25, 783.99, 880.00, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 0]
-            },
-            // 草野球BGM：陽気でスポーティーな応援マーチ風
-            game: {
-              tempo: 205, wave: "triangle", gain: 0.045,
-              notes: [523.25, 523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 0, 587.33, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0]
-            }
+            title:     { tempo: 220, wave: "triangle", gain: 0.05,  notes: [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 783.99, 659.25, 523.25, 587.33, 659.25, 523.25, 0, 523.25, 0] },
+            mode:      { tempo: 175, wave: "sine",     gain: 0.045, notes: [587.33, 739.99, 880.00, 739.99, 659.25, 880.00, 987.77, 880.00, 739.99, 659.25, 587.33, 659.25, 739.99, 880.00, 739.99, 0] },
+            struckout: { tempo: 230, wave: "square",   gain: 0.025, notes: [329.63, 0, 392.00, 0, 440.00, 392.00, 329.63, 0, 293.66, 0, 329.63, 0, 392.00, 329.63, 293.66, 0] },
+            batting:   { tempo: 165, wave: "triangle", gain: 0.04,  notes: [659.25, 783.99, 880.00, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 587.33, 0] },
+            game:      { tempo: 205, wave: "triangle", gain: 0.04,  notes: [523.25, 523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 0, 587.33, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0] }
           };
-
-          const track = tracks[type];
-          if (!track) return;
-
+          const track = tracks[type]; if (!track) return;
           this.bgmTimer = setInterval(() => {
             if (!this.bgmEnabled) return;
-            const freq = track.notes[this.stepIndex % track.notes.length];
-            this.stepIndex++;
+            const freq = track.notes[this.stepIndex % track.notes.length]; this.stepIndex++;
             if (freq > 0) this.playTone(freq, (track.tempo / 1000) * 0.72, track.wave, track.gain);
           }, track.tempo);
         },
-
         playTone(freq, duration, wave = "sine", gainVal = 0.08) {
           if (!this.ctx) return;
-          const now = this.ctx.currentTime;
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = wave;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(gainVal, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + duration);
+          const now = this.ctx.currentTime; const osc = this.ctx.createOscillator(); const g = this.ctx.createGain();
+          osc.type = wave; osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(gainVal, now); g.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + duration);
         },
+        playDiceRoll() { this.ensureContext(); [520, 660, 880].forEach((f, i) => setTimeout(() => this.playTone(f, 0.07, "triangle", 0.14), i * 65)); },
 
-        playPitchWhoosh(speed = "normal") {
-          this.ensureContext();
-          const now = this.ctx.currentTime;
-          const cfg = {
-            decel:  { dur: 0.28, fStart: 550,  fPeak: 1450, fEnd: 420,  gain: 0.32 },
-            normal: { dur: 0.22, fStart: 750,  fPeak: 2200, fEnd: 600,  gain: 0.40 },
-            high:   { dur: 0.17, fStart: 1050, fPeak: 3200, fEnd: 850,  gain: 0.48 }
-          }[speed] || { dur: 0.22, fStart: 750, fPeak: 2200, fEnd: 600, gain: 0.40 };
-
-          const bufferSize = Math.floor(this.ctx.sampleRate * cfg.dur);
-          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buffer;
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "bandpass";
-          filter.Q.setValueAtTime(2.6, now);
-          filter.frequency.setValueAtTime(cfg.fStart, now);
-          filter.frequency.exponentialRampToValueAtTime(cfg.fPeak, now + cfg.dur * 0.45);
-          filter.frequency.exponentialRampToValueAtTime(cfg.fEnd, now + cfg.dur);
-
-          const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(0.01, now);
-          gain.gain.linearRampToValueAtTime(cfg.gain, now + cfg.dur * 0.35);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + cfg.dur);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.ctx.destination);
-          noise.start(now);
-          noise.stop(now + cfg.dur);
-        },
-
-        playMittCatch(speed = "normal") {
-          this.ensureContext();
-          const now = this.ctx.currentTime;
-          const cfg = {
-            decel:  { baseFreq: 130, snapFreq: 900,  gain: 0.38 },
-            normal: { baseFreq: 175, snapFreq: 1350, gain: 0.48 },
-            high:   { baseFreq: 230, snapFreq: 1900, gain: 0.58 }
-          }[speed] || { baseFreq: 175, snapFreq: 1350, gain: 0.48 };
-
-          const osc = this.ctx.createOscillator();
-          const oscGain = this.ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(cfg.baseFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(48, now + 0.13);
-          oscGain.gain.setValueAtTime(cfg.gain, now);
-          oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          osc.connect(oscGain);
-          oscGain.connect(this.ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.14);
-
-          const dur = 0.08;
-          const bufSize = Math.floor(this.ctx.sampleRate * dur);
-          const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-          const ch = buf.getChannelData(0);
-          for (let i = 0; i < bufSize; i++) ch[i] = Math.random() * 2 - 1;
-
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = buf;
-          const hp = this.ctx.createBiquadFilter();
-          hp.type = "highpass";
-          hp.frequency.setValueAtTime(cfg.snapFreq, now);
-
-          const nGain = this.ctx.createGain();
-          nGain.gain.setValueAtTime(cfg.gain * 0.85, now);
-          nGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-          noise.connect(hp);
-          hp.connect(nGain);
-          nGain.connect(this.ctx.destination);
-          noise.start(now);
-          noise.stop(now + dur);
-        },
-
-        playBatCrack(swing = "single", pitchSpeed = "normal") {
-          this.ensureContext();
-          const now = this.ctx.currentTime;
-          const speedMult = pitchSpeed === "high" ? 1.14 : (pitchSpeed === "decel" ? 0.90 : 1.0);
-          const isPower = swing === "long";
-          const isBunt = swing === "bunt";
-
-          const f1 = (isBunt ? 820 : (isPower ? 1480 : 1280)) * speedMult;
-          const f2 = (isBunt ? 1500 : (isPower ? 2950 : 2520)) * speedMult;
-          const decay = isBunt ? 0.08 : (isPower ? 0.19 : 0.13);
-          const vol = isBunt ? 0.24 : (isPower ? 0.45 : 0.34);
-
-          const osc1 = this.ctx.createOscillator();
-          const g1 = this.ctx.createGain();
-          osc1.type = "sine";
-          osc1.frequency.setValueAtTime(f1, now);
-          osc1.frequency.exponentialRampToValueAtTime(f1 * 0.52, now + decay);
-          g1.gain.setValueAtTime(vol, now);
-          g1.gain.exponentialRampToValueAtTime(0.001, now + decay);
-          osc1.connect(g1);
-          g1.connect(this.ctx.destination);
-          osc1.start(now);
-          osc1.stop(now + decay);
-
-          const osc2 = this.ctx.createOscillator();
-          const g2 = this.ctx.createGain();
-          osc2.type = "triangle";
-          osc2.frequency.setValueAtTime(f2, now);
-          osc2.frequency.exponentialRampToValueAtTime(f2 * 0.45, now + decay * 0.85);
-          g2.gain.setValueAtTime(vol * 0.7, now);
-          g2.gain.exponentialRampToValueAtTime(0.001, now + decay * 0.85);
-          osc2.connect(g2);
-          g2.connect(this.ctx.destination);
-          osc2.start(now);
-          osc2.stop(now + decay * 0.85);
-
-          const cDur = 0.035;
-          const cBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * cDur), this.ctx.sampleRate);
-          const cData = cBuf.getChannelData(0);
-          for (let i = 0; i < cData.length; i++) cData[i] = Math.random() * 2 - 1;
-          const cSrc = this.ctx.createBufferSource();
-          cSrc.buffer = cBuf;
-          const hp = this.ctx.createBiquadFilter();
-          hp.type = "highpass";
-          hp.frequency.setValueAtTime(1800, now);
-          const cg = this.ctx.createGain();
-          cg.gain.setValueAtTime(vol * 0.9, now);
-          cg.gain.exponentialRampToValueAtTime(0.001, now + cDur);
-          cSrc.connect(hp);
-          hp.connect(cg);
-          cg.connect(this.ctx.destination);
-          cSrc.start(now);
-          cSrc.stop(now + cDur);
-        },
-
+        // 大音量・長時間化：拍手＋歓声
         playCrowdCheer(level = "hit") {
           this.ensureContext();
           const now = this.ctx.currentTime;
           const isBig = level === "homerun";
-          const isOnlyApplause = level === "applause";
-          const totalDur = isBig ? 2.4 : (isOnlyApplause ? 1.0 : 1.35);
+          const isApplauseOnly = level === "applause";
+          const dur = isBig ? 4.6 : (isApplauseOnly ? 2.2 : 3.0);
 
-          if (!isOnlyApplause) {
-            const bufSize = Math.floor(this.ctx.sampleRate * totalDur);
-            const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
-            const data = buf.getChannelData(0);
-            for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+          if (!isApplauseOnly) {
+            const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
 
-            const cheerSrc = this.ctx.createBufferSource();
-            cheerSrc.buffer = buf;
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
 
-            const bp1 = this.ctx.createBiquadFilter();
-            bp1.type = "bandpass";
-            bp1.frequency.setValueAtTime(isBig ? 950 : 800, now);
-            bp1.frequency.exponentialRampToValueAtTime(isBig ? 1400 : 1050, now + totalDur * 0.35);
-            bp1.Q.setValueAtTime(1.2, now);
+            const bpLow = this.ctx.createBiquadFilter();
+            bpLow.type = "bandpass";
+            bpLow.frequency.setValueAtTime(isBig ? 900 : 720, now);
+            bpLow.frequency.exponentialRampToValueAtTime(isBig ? 1450 : 1050, now + dur * 0.35);
+            bpLow.Q.setValueAtTime(0.9, now);
 
-            const cheerGain = this.ctx.createGain();
-            cheerGain.gain.setValueAtTime(0.01, now);
-            cheerGain.gain.linearRampToValueAtTime(isBig ? 0.28 : 0.16, now + 0.18);
-            cheerGain.gain.exponentialRampToValueAtTime(0.001, now + totalDur);
+            const bpHigh = this.ctx.createBiquadFilter();
+            bpHigh.type = "bandpass";
+            bpHigh.frequency.setValueAtTime(isBig ? 2100 : 1750, now);
+            bpHigh.Q.setValueAtTime(1.1, now);
 
-            cheerSrc.connect(bp1);
-            bp1.connect(cheerGain);
-            cheerGain.connect(this.ctx.destination);
-            cheerSrc.start(now);
-            cheerSrc.stop(now + totalDur);
+            const g = this.ctx.createGain();
+            const peak = isBig ? 0.58 : 0.38;
+            g.gain.setValueAtTime(0.01, now);
+            g.gain.linearRampToValueAtTime(peak, now + 0.25);
+            g.gain.setValueAtTime(peak * 0.9, now + dur * 0.55);
+            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            src.connect(bpLow);
+            src.connect(bpHigh);
+            bpLow.connect(g);
+            bpHigh.connect(g);
+            g.connect(this.ctx.destination);
+            src.start(now);
+            src.stop(now + dur);
           }
 
-          const clapCount = isBig ? 36 : (isOnlyApplause ? 16 : 20);
+          // 拍手（より多く・長く重ねる）
+          const clapCount = isBig ? 90 : (isApplauseOnly ? 45 : 60);
           for (let i = 0; i < clapCount; i++) {
-            const offset = Math.random() * (totalDur * 0.85);
+            const offset = Math.random() * (dur * 0.92);
             const cTime = now + offset;
-            const cDur = 0.035;
+            const cDur = 0.045;
             const cBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * cDur), this.ctx.sampleRate);
-            const cData = cBuf.getChannelData(0);
-            for (let j = 0; j < cData.length; j++) cData[j] = Math.random() * 2 - 1;
-            const cSrc = this.ctx.createBufferSource();
-            cSrc.buffer = cBuf;
-
-            const cFilter = this.ctx.createBiquadFilter();
-            cFilter.type = "bandpass";
-            cFilter.frequency.setValueAtTime(1200 + Math.random() * 1400, cTime);
-            cFilter.Q.setValueAtTime(2.0, cTime);
-
-            const cGain = this.ctx.createGain();
-            const vol = (isBig ? 0.14 : 0.09) * (1 - offset / totalDur);
-            cGain.gain.setValueAtTime(Math.max(0.01, vol), cTime);
-            cGain.gain.exponentialRampToValueAtTime(0.001, cTime + cDur);
-
-            cSrc.connect(cFilter);
-            cFilter.connect(cGain);
-            cGain.connect(this.ctx.destination);
-            cSrc.start(cTime);
-            cSrc.stop(cTime + cDur);
+            const ch = cBuf.getChannelData(0);
+            for (let j = 0; j < ch.length; j++) ch[j] = Math.random() * 2 - 1;
+            const src = this.ctx.createBufferSource(); src.buffer = cBuf;
+            const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.setValueAtTime(1100 + Math.random() * 1700, cTime);
+            const g = this.ctx.createGain();
+            const vol = (isBig ? 0.28 : 0.20) * (1 - offset / (dur * 1.15));
+            g.gain.setValueAtTime(Math.max(0.01, vol), cTime);
+            g.gain.exponentialRampToValueAtTime(0.001, cTime + cDur);
+            src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+            src.start(cTime); src.stop(cTime + cDur);
           }
         }
       };
 
       const SpeechEngine = {
-        enabled: true,
-        rate: 1.0,
+        enabled: true, rate: 1.0,
+        formatForSpeech(text) {
+          return String(text)
+            .replace(/実況[「『]?/g, "")
+            .replace(/[」』](?=\s|$|\n)/g, "")
+            .replace(/0アウト/g, "ノーアウト")
+            .replace(/0ストライク/g, "ノーストライク")
+            .replace(/0ボール/g, "ノーボール");
+        },
         speak(text) {
           if (!this.enabled || !("speechSynthesis" in window)) return;
           window.speechSynthesis.cancel();
-          const uttr = new SpeechSynthesisUtterance(text);
-          uttr.lang = "ja-JP";
-          uttr.rate = this.rate;
-          window.speechSynthesis.speak(uttr);
+          const spoken = this.formatForSpeech(text);
+          const u = new SpeechSynthesisUtterance(spoken);
+          u.lang = "ja-JP";
+          u.rate = this.rate;
+          window.speechSynthesis.speak(u);
         }
       };
 
       /* =========================================================
-       * 2. チーム・選手生成 & 監督による打順自動編成
+       * 2. 成長タイプ・加齢カーブ・5チーム生成
        * ========================================================= */
-      const SURNAMES = ["佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤", "吉田", "山田", "佐々木", "山口", "松本", "井上", "木村", "林", "斎藤", "清水", "山崎", "森", "池田", "橋本", "阿部"];
+      const SURNAMES = ["佐藤", "鈴木", "高橋", "田中", "伊藤", "渡辺", "山本", "中村", "小林", "加藤", "吉田", "山田", "佐々木", "山口", "松本", "井上", "木村", "林"];
       const TEAM_DEFS = [
-        { id: "tsu",        name: "津ブルーサンダーズ",   manager: "津田監督" },
-        { id: "yokkaichi",  name: "四日市タイガース",     manager: "黒川監督" },
-        { id: "suzuka",     name: "鈴鹿スピードスターズ", manager: "速水監督" },
-        { id: "matsusaka",  name: "松阪レッドウィングス", manager: "赤井監督" },
-        { id: "kiinagashima", name: "紀伊長島マリナーズ", manager: "海野監督" }
+        { id: "tsu",          name: "津ブルーサンダーズ",   manager: "津田監督" },
+        { id: "yokkaichi",    name: "四日市タイガース",     manager: "黒川監督" },
+        { id: "suzuka",       name: "鈴鹿スピードスターズ", manager: "速水監督" },
+        { id: "matsusaka",    name: "松阪レッドウィングス", manager: "赤井監督" },
+        { id: "kiinagashima", name: "紀伊長島マリナーズ",   manager: "海野監督" }
       ];
 
-      function randInt(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
-      }
+      function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function clampStat(v) { return Math.max(1, Math.min(10, v)); }
+      function getGrowthName(type) { return (GROWTH_TYPES[type] || GROWTH_TYPES.standard).name; }
+      function getAgeStageLabel(age) { return age <= 21 ? "成長期" : age <= 29 ? "全盛期" : age <= 34 ? "円熟期" : "ベテラン期"; }
 
-      function generateRandomPlayer(index) {
-        const name = SURNAMES[Math.floor(Math.random() * SURNAMES.length)] + (index + 1);
-        const hands = ["右投右打", "右投右打", "右投左打", "左投左打"];
-        const hand = hands[Math.floor(Math.random() * hands.length)];
-        return {
-          name,
-          hand,
-          stats: {
-            stamina:     randInt(3, 9),
-            technique:   randInt(3, 9),
-            power:       randInt(3, 9),
-            agility:     randInt(3, 9),
-            flexibility: randInt(3, 9),
-            clutch:      randInt(3, 9)
+      function advanceCareerYear(player, years = 1) {
+        const logs = [];
+        const gType = player.growthType || "standard";
+        for (let i = 0; i < years; i++) {
+          player.age += 1;
+          player.careerYear = (player.careerYear || 0) + 1;
+          const st = player.stats;
+          const age = player.age;
+
+          if (gType === "early") {
+            if (age <= 22) {
+              const dt = randInt(1, 2), dp = randInt(1, 2), da = randInt(0, 2);
+              st.technique = clampStat(st.technique + dt); st.power = clampStat(st.power + dp); st.agility = clampStat(st.agility + da);
+              logs.push(`${age}歳(早熟・伸び盛)：技+${dt} 筋+${dp} 瞬+${da}`);
+            } else if (age <= 28) {
+              const dc = randInt(0, 1), ds = randInt(-1, 0);
+              st.clutch = clampStat(st.clutch + dc); st.stamina = clampStat(st.stamina + ds);
+              logs.push(`${age}歳(早熟・ピーク)：勝+${dc} 体${ds}`);
+            } else {
+              const ds = -randInt(1, 2), da = -randInt(1, 2);
+              st.stamina = clampStat(st.stamina + ds); st.agility = clampStat(st.agility + da);
+              logs.push(`${age}歳(早熟・下降)：体${ds} 瞬${da}`);
+            }
+          } else if (gType === "late") {
+            if (age <= 23) {
+              const dt = randInt(0, 1), dp = randInt(0, 1);
+              st.technique = clampStat(st.technique + dt); st.power = clampStat(st.power + dp);
+              logs.push(`${age}歳(晩成・土台)：技+${dt} 筋+${dp}`);
+            } else if (age <= 33) {
+              const dt = randInt(0, 2), dp = randInt(0, 2), dc = randInt(0, 1);
+              st.technique = clampStat(st.technique + dt); st.power = clampStat(st.power + dp); st.clutch = clampStat(st.clutch + dc);
+              logs.push(`${age}歳(晩成・開花)：技+${dt} 筋+${dp} 勝+${dc}`);
+            } else {
+              const ds = -randInt(0, 1), da = -randInt(0, 1);
+              st.stamina = clampStat(st.stamina + ds); st.agility = clampStat(st.agility + da);
+              logs.push(`${age}歳(晩成・緩減)：体${ds} 瞬${da}`);
+            }
+          } else {
+            if (age <= 21) {
+              const dt = randInt(0, 2), dp = randInt(0, 2), da = randInt(0, 1);
+              st.technique = clampStat(st.technique + dt); st.power = clampStat(st.power + dp); st.agility = clampStat(st.agility + da);
+              logs.push(`${age}歳(標準・成長)：技+${dt} 筋+${dp} 瞬+${da}`);
+            } else if (age <= 29) {
+              const dc = randInt(0, 1), ds = randInt(-1, 1);
+              st.clutch = clampStat(st.clutch + dc); st.stamina = clampStat(st.stamina + ds);
+              logs.push(`${age}歳(標準・全盛)：勝+${dc} 体${ds >= 0 ? "+" + ds : ds}`);
+            } else if (age <= 34) {
+              const ds = -randInt(0, 1), da = -randInt(0, 1), dc = randInt(0, 1);
+              st.stamina = clampStat(st.stamina + ds); st.agility = clampStat(st.agility + da); st.clutch = clampStat(st.clutch + dc);
+              logs.push(`${age}歳(標準・円熟)：体${ds} 瞬${da} 勝+${dc}`);
+            } else {
+              const ds = -randInt(1, 2), da = -randInt(0, 2);
+              st.stamina = clampStat(st.stamina + ds); st.agility = clampStat(st.agility + da);
+              logs.push(`${age}歳(標準・下降)：体${ds} 瞬${da}`);
+            }
           }
-        };
-      }
-
-      // 監督が能力値から打順（1〜9番）とエース投手を最適化して決定する
-      function managerOptimizeLineup(players) {
-        const pool = [...players];
-
-        // 4番（最も筋力＋勝負強さ＋技術が高い主砲）
-        const cleanIdx = pool.reduce((best, p, i) => {
-          const score = p.stats.power * 2 + p.stats.clutch + p.stats.technique;
-          const bestScore = pool[best].stats.power * 2 + pool[best].stats.clutch + pool[best].stats.technique;
-          return score > bestScore ? i : best;
-        }, 0);
-        const fourth = pool.splice(cleanIdx, 1)[0];
-
-        // 1番（最も瞬発力＋技術が高いリードオフマン）
-        const leadIdx = pool.reduce((best, p, i) => {
-          const score = p.stats.agility * 2 + p.stats.technique;
-          const bestScore = pool[best].stats.agility * 2 + pool[best].stats.technique;
-          return score > bestScore ? i : best;
-        }, 0);
-        const first = pool.splice(leadIdx, 1)[0];
-
-        // 3番（技術＋筋力のバランス型強打者）
-        const thirdIdx = pool.reduce((best, p, i) => {
-          const score = p.stats.technique * 1.5 + p.stats.power * 1.5;
-          const bestScore = pool[best].stats.technique * 1.5 + pool[best].stats.power * 1.5;
-          return score > bestScore ? i : best;
-        }, 0);
-        const third = pool.splice(thirdIdx, 1)[0];
-
-        // 残りは総合攻撃力の高い順に 2番, 5番, 6番, 7番, 8番, 9番 へ配置
-        pool.sort((a, b) => {
-          const sa = a.stats.technique + a.stats.power + a.stats.clutch + a.stats.agility;
-          const sb = b.stats.technique + b.stats.power + b.stats.clutch + b.stats.agility;
-          return sb - sa;
-        });
-
-        const lineup = [first, pool[0], third, fourth, pool[1], pool[2], pool[3], pool[4], pool[5]];
-
-        // エース投手（スタミナ＋技術＋瞬発力が最高）
-        const ace = [...lineup].sort((a, b) => {
-          const sa = a.stats.stamina + a.stats.technique * 1.5 + a.stats.agility;
-          const sb = b.stats.stamina + b.stats.technique * 1.5 + b.stats.agility;
-          return sb - sa;
-        })[0];
-
-        return { lineup, aceName: ace.name };
+        }
+        return logs.join(" / ");
       }
 
       function createAllTeams() {
+        const types = ["early", "standard", "late"];
         return TEAM_DEFS.map(def => {
-          const rawPlayers = Array.from({ length: 9 }, (_, i) => generateRandomPlayer(i));
-          const { lineup, aceName } = managerOptimizeLineup(rawPlayers);
-          return {
-            id: def.id,
-            name: def.name,
-            manager: def.manager,
-            aceName,
-            lineup
-          };
+          const lineup = Array.from({ length: 9 }, (_, i) => ({
+            name: SURNAMES[randInt(0, SURNAMES.length - 1)] + (i + 1),
+            age: randInt(17, 34),
+            growthType: types[randInt(0, types.length - 1)],
+            hand: randInt(0, 1) ? "右投右打" : "左投左打",
+            stats: { stamina: randInt(3, 9), technique: randInt(3, 9), power: randInt(3, 9), agility: randInt(3, 9), flexibility: randInt(3, 9), clutch: randInt(3, 9) }
+          }));
+          lineup.sort((a, b) => (b.stats.power + b.stats.technique) - (a.stats.power + a.stats.technique));
+          return { id: def.id, name: def.name, manager: def.manager, aceName: lineup[0].name, lineup };
         });
       }
 
       /* =========================================================
-       * 3. 簡易実況フレーズ集
+       * 3. 状態・セーブ・画面描画
        * ========================================================= */
-      function pick(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-      }
-
-      const Commentary = {
-        strike: () => pick(["実況「ズバリ決まった、ストライク！」", "実況「いいコースに投げ込みました！」", "実況「キレのあるボール！」"]),
-        ball:   () => pick(["実況「わずかに外れました。」", "実況「ここはボール球。」", "実況「見送ってボールです。」"]),
-        hit:    () => pick(["実況「打った！野手の間を抜けた！」", "実況「鋭い当たり！ヒットです！」", "実況「ナイスバッティング！」"]),
-        hr:     () => pick(["実況「大きな当たり！入ったー！ホームラン！」", "実況「完璧に捉えた！スタンドへ一直線！」"]),
-        out:    () => pick(["実況「打ち取った！アウト！」", "実況「ここは守備が落ち着いています。」", "実況「いい当たりでしたが正面です。」"]),
-        strikeout: () => pick(["実況「三振！見事な奪三振！」", "実況「バットが空を切りました！三振！」"]),
-        bunt:   () => pick(["実況「転がした！見事なバントです！」", "実況「堅実に送ってきました！」"]),
-        sacfly: () => pick(["実況「外野へ大きなフライ！タッチアップ！」", "実況「犠牲フライでしっかり1点！」"])
-      };
-
-      /* =========================================================
-       * 4. 定数・ゲーム状態管理
-       * ========================================================= */
-      const STRIKE_ZONES = [
-        { id: 1, row: 0, col: 0, vLabel: "高め", hBase: "左" },
-        { id: 2, row: 0, col: 1, vLabel: "高め", hBase: "真ん中" },
-        { id: 3, row: 0, col: 2, vLabel: "高め", hBase: "右" },
-        { id: 4, row: 1, col: 0, vLabel: "真ん中", hBase: "左" },
-        { id: 5, row: 1, col: 1, vLabel: "真ん中", hBase: "真ん中" },
-        { id: 6, row: 1, col: 2, vLabel: "真ん中", hBase: "右" },
-        { id: 7, row: 2, col: 0, vLabel: "低め", hBase: "左" },
-        { id: 8, row: 2, col: 1, vLabel: "低め", hBase: "真ん中" },
-        { id: 9, row: 2, col: 2, vLabel: "低め", hBase: "右" }
-      ];
-
-      const BALL_ZONES = [
-        { id: 101, row: 0, col: 0, vLabel: "高めに外す", hBase: "左", nearRow: 0 },
-        { id: 102, row: 0, col: 1, vLabel: "高めに外す", hBase: "真ん中", nearRow: 0 },
-        { id: 103, row: 0, col: 2, vLabel: "高めに外す", hBase: "右", nearRow: 0 },
-        { id: 104, row: 1, col: 0, vLabel: "低めに外す", hBase: "左", nearRow: 2 },
-        { id: 105, row: 1, col: 1, vLabel: "低めに外す", hBase: "真ん中", nearRow: 2 },
-        { id: 106, row: 1, col: 2, vLabel: "低めに外す", hBase: "右", nearRow: 2 }
-      ];
-
-      const PITCH_TYPES = [
-        { id: "straight", name: "ストレート" },
-        { id: "curve",    name: "カーブ" },
-        { id: "shoot",    name: "シュート" },
-        { id: "slider",   name: "スライダー" },
-        { id: "fork",     name: "フォーク" }
-      ];
-
-      const PITCH_SPEEDS = [
-        { id: "high",   name: "高速" },
-        { id: "normal", name: "普通" },
-        { id: "decel",  name: "減速" }
-      ];
-
-      const SWING_ACTIONS = [
-        { id: "long",   name: "長打狙い", needsTarget: true },
-        { id: "single", name: "単打狙い", needsTarget: true },
-        { id: "bunt",   name: "犠牲バント", needsTarget: true },
-        { id: "sacfly", name: "犠牲フライ", needsTarget: true },
-        { id: "wait",   name: "待つ",     needsTarget: false },
-        { id: "whiff",  name: "空振り",   needsTarget: false }
-      ];
-
       const state = {
         screen: "title",
-        isBusy: false,
-        player: {
-          name: "標準選手",
-          hand: "右投右打",
-          height: "平均身長",
-          weight: "平均",
-          stats: { stamina: 5, technique: 5, power: 5, agility: 5, flexibility: 5, clutch: 5 }
-        },
-        records: {
-          games: 0,
-          wins: 0,
-          losses: 0,
-          draws: 0,
-          homeruns: 0
-        },
+        careerStageIndex: 0,
+        player: { name: "標準選手", age: 17, growthType: "standard", careerYear: 0, hand: "右投右打", stats: { stamina: 5, technique: 5, power: 5, agility: 5, flexibility: 5, clutch: 5 } },
+        records: { games: 0, wins: 0, losses: 0, draws: 0, homeruns: 0 },
         teams: [],
-        selectedTeamIndex: 0,
-        pitchStep: "chat",
-        pitchChatReply: "",
-        selectedPitch: { type: null, intent: null, zoneId: null, speed: null },
-        batStep: "chat",
-        batChatReply: "",
-        selectedBat: { swing: null, type: null, zoneId: null, speed: null },
         struckout: { totalTargets: 9, ballsLeft: 12, hitTargets: [] },
         batting: { totalBalls: 10, ballsLeft: 10, hits: 0, homeruns: 0 },
-        game: {
-          maxInnings: 3,
-          inning: 1,
-          half: "top",
-          playerScore: 0,
-          cpuScore: 0,
-          outs: 0,
-          strikes: 0,
-          balls: 0,
-          runners: [false, false, false],
-          inningHits: 0,
-          cpuTeamName: "",
-          cpuLineupIdx: 0,
-          batterName: "",
-          batterHand: "右打"
-        }
+        game: { maxInnings: 3, inning: 1, half: "top", playerScore: 0, cpuScore: 0, outs: 0, strikes: 0, balls: 0, cpuTeamName: "" }
       };
 
-      /* =========================================================
-       * 5. セーブ＆ロード (localStorage)
-       * ========================================================= */
       function saveGame(showToast = false) {
         try {
-          const payload = {
-            player: state.player,
-            records: state.records,
-            teams: state.teams
-          };
-          localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
-          if (showToast) {
-            SpeechEngine.speak("セーブしました。");
-            const prev = logContent.textContent;
-            logContent.textContent = `【セーブ完了】\n${prev}`;
-            logWindow.focus();
-          }
-        } catch (e) {
-          if (showToast) SpeechEngine.speak("セーブに失敗しました。");
-        }
+          localStorage.setItem(SAVE_KEY, JSON.stringify({
+            careerStageIndex: state.careerStageIndex, player: state.player, records: state.records, teams: state.teams
+          }));
+          if (showToast) { logContent.textContent = `【セーブ完了】\n${logContent.textContent}`; SpeechEngine.speak("セーブしました。"); }
+        } catch (e) {}
       }
 
       function loadGame() {
         try {
           const raw = localStorage.getItem(SAVE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.player) state.player = parsed.player;
-            if (parsed.records) state.records = parsed.records;
-            if (Array.isArray(parsed.teams) && parsed.teams.length === 5) {
-              state.teams = parsed.teams;
-            } else {
-              state.teams = createAllTeams();
-            }
+            const p = JSON.parse(raw);
+            if (typeof p.careerStageIndex === "number") state.careerStageIndex = p.careerStageIndex;
+            if (p.player) state.player = { ...state.player, ...p.player, stats: { ...state.player.stats, ...(p.player.stats || {}) } };
+            if (p.records) state.records = { ...state.records, ...p.records };
+            state.teams = (Array.isArray(p.teams) && p.teams.length === 5) ? p.teams : createAllTeams();
           } else {
             state.teams = createAllTeams();
           }
-        } catch (e) {
-          state.teams = createAllTeams();
-        }
+        } catch (e) { state.teams = createAllTeams(); }
       }
 
-      /* =========================================================
-       * 6. DOM参照・ログ更新
-       * ========================================================= */
       const appHeader = document.getElementById("appHeader");
       const headerPlayerBadge = document.getElementById("headerPlayerBadge");
       const logWindow = document.getElementById("logWindow");
       const logContent = document.getElementById("logContent");
       const controlPanel = document.getElementById("controlPanel");
-      const statusBar = document.getElementById("statusBar");
 
-      function updateLog(text, focus = true) {
-        logContent.textContent = text;
-        if (focus) logWindow.focus();
-        SpeechEngine.speak(text);
-      }
-
-      function updateHeaderVisibility() {
-        const playScreens = ["struckout", "batting", "game"];
-        if (playScreens.includes(state.screen)) {
-          appHeader.classList.add("hidden");
-        } else {
-          appHeader.classList.remove("hidden");
-          headerPlayerBadge.textContent = `選手：${state.player.name}（${state.player.hand}）`;
-        }
-      }
-
-      function updateStatusBar() {
-        if (state.screen === "struckout") {
-          statusBar.classList.remove("hidden");
-          statusBar.textContent = `ストラックアウト ｜ 残り${state.struckout.ballsLeft}球 ｜ 的：${state.struckout.totalTargets}枚中${state.struckout.hitTargets.length}枚`;
-        } else if (state.screen === "batting") {
-          statusBar.classList.remove("hidden");
-          statusBar.textContent = `バッティングセンター ｜ 残り${state.batting.ballsLeft}球 ｜ 安打：${state.batting.hits}本（本塁打：${state.batting.homeruns}本）`;
-        } else if (state.screen === "game") {
-          statusBar.classList.remove("hidden");
-          const halfStr = state.game.half === "top" ? "表・守備" : "裏・攻撃";
-          statusBar.textContent = `草野球（対${state.game.cpuTeamName}） ｜ ${state.game.inning}回${halfStr} ｜ あなた${state.game.playerScore}点-相手${state.game.cpuScore}点`;
-        } else {
-          statusBar.classList.add("hidden");
-          statusBar.textContent = "";
-        }
-      }
-
-      function getZoneLabel(zoneId, batterHand = "右打") {
-        const allZones = [...STRIKE_ZONES, ...BALL_ZONES];
-        const z = allZones.find(item => item.id === zoneId);
-        if (!z) return "";
-        if (z.hBase === "真ん中") return `${z.vLabel}・真ん中`;
-        const isRightBatter = batterHand.includes("右打");
-        const sideName = z.hBase === "左" ? (isRightBatter ? "内角" : "外角") : (isRightBatter ? "外角" : "内角");
-        return `${z.vLabel}・${sideName}`;
-      }
-
-      function formatRunners(runners) {
-        const active = [];
-        if (runners[0]) active.push("1塁");
-        if (runners[1]) active.push("2塁");
-        if (runners[2]) active.push("3塁");
-        return active.length > 0 ? active.join("・") : "なし";
-      }
-
-      function buildGameHeaderLines() {
-        const g = state.game;
-        const halfText = g.half === "top" ? "表・守備" : "裏・攻撃";
-        return [
-          `${g.inning}回${halfText}`,
-          `あなた${g.playerScore}点-相手${g.cpuScore}点`,
-          `カウント：${g.outs}アウト ${g.strikes}ストライク ${g.balls}ボール`,
-          `ランナー：${formatRunners(g.runners)}`
-        ].join("\n");
-      }
-
-      /* =========================================================
-       * 7. キャッチャー／コーチのサイン提案
-       * ========================================================= */
-      function proposeCatcherSign(isStruckout = false) {
-        const type = PITCH_TYPES[Math.floor(Math.random() * PITCH_TYPES.length)];
-        const speed = PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)];
-
-        let intent = "strike";
-        let zoneId = 5;
-
-        if (isStruckout) {
-          intent = "strike";
-          const remain = STRIKE_ZONES.filter(z => !state.struckout.hitTargets.includes(z.id));
-          const pool = remain.length > 0 ? remain : STRIKE_ZONES;
-          zoneId = pool[Math.floor(Math.random() * pool.length)].id;
-        } else {
-          const suggestBall = (state.game.strikes === 2 && Math.random() < 0.45) || Math.random() < 0.20;
-          if (suggestBall) {
-            intent = "ball";
-            zoneId = BALL_ZONES[Math.floor(Math.random() * BALL_ZONES.length)].id;
-          } else {
-            intent = "strike";
-            zoneId = STRIKE_ZONES[Math.floor(Math.random() * STRIKE_ZONES.length)].id;
-          }
-        }
-
-        state.selectedPitch = { type, intent, zoneId, speed };
-        state.pitchStep = "chat";
-        state.pitchChatReply = "";
-      }
-
-      function buildCatcherSpeech(batterHand) {
-        const p = state.selectedPitch;
-        const zLabel = getZoneLabel(p.zoneId, batterHand);
-        const speedExpr = p.speed.id === "high" ? "高速" : (p.speed.id === "decel" ? "減速" : "普通");
-        const intentWord = p.intent === "strike" ? "ストライク" : "ボール気味";
-        const prefix = state.pitchChatReply ? `${state.pitchChatReply}\n` : "";
-        return `${prefix}キャッチャー「${p.type.name}を${zLabel}（${intentWord}）に、${speedExpr}で投げろ！」`;
-      }
-
-      function proposeCoachSign() {
-        const g = state.game;
-        let swing = SWING_ACTIONS[1];
-
-        if (state.screen === "game") {
-          if (g.runners[2] && g.outs < 2 && Math.random() < 0.35) {
-            swing = SWING_ACTIONS.find(s => s.id === "sacfly");
-          } else if ((g.runners[0] || g.runners[1]) && g.outs === 0 && Math.random() < 0.25) {
-            swing = SWING_ACTIONS.find(s => s.id === "bunt");
-          } else if (g.balls === 3 && g.strikes < 2 && Math.random() < 0.45) {
-            swing = SWING_ACTIONS.find(s => s.id === "wait");
-          } else if (Math.random() < 0.38) {
-            swing = SWING_ACTIONS.find(s => s.id === "long");
-          }
-        } else {
-          swing = SWING_ACTIONS[Math.random() < 0.45 ? 0 : 1];
-        }
-
-        const type = PITCH_TYPES[Math.floor(Math.random() * PITCH_TYPES.length)];
-        const zoneId = STRIKE_ZONES[Math.floor(Math.random() * STRIKE_ZONES.length)].id;
-        const speed = PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)];
-
-        state.selectedBat = {
-          swing,
-          type: swing.needsTarget ? type : null,
-          zoneId: swing.needsTarget ? zoneId : null,
-          speed: swing.needsTarget ? speed : null
-        };
-        state.batStep = "chat";
-        state.batChatReply = "";
-      }
-
-      function buildCoachSpeech(batterHand) {
-        const b = state.selectedBat;
-        const prefix = state.batChatReply ? `${state.batChatReply}\n` : "";
-        if (!b.swing.needsTarget) return `${prefix}コーチ「ここは『${b.swing.name}』でいってみろ！」`;
-        const zLabel = getZoneLabel(b.zoneId, batterHand);
-        const speedWord = b.speed.id === "high" ? "高速" : (b.speed.id === "decel" ? "減速" : "普通");
-        return `${prefix}コーチ「${b.swing.name}でいこう！${b.type.name}の${zLabel}、${speedWord}を狙え！」`;
-      }
-
-      /* =========================================================
-       * 8. 打撃確率計算
-       * ========================================================= */
-      function calculateBattingProbabilities(batterGuess, pitcherThrow, stats, clutchBonus = 0) {
-        const bZone = STRIKE_ZONES.find(z => z.id === batterGuess.zoneId) || STRIKE_ZONES[4];
-        let pRow = 1, pCol = 1;
-        if (pitcherThrow.intent === "ball") {
-          const bz = BALL_ZONES.find(z => z.id === pitcherThrow.zoneId) || BALL_ZONES[0];
-          pRow = bz.nearRow;
-          pCol = bz.col;
-        } else {
-          const sz = STRIKE_ZONES.find(z => z.id === pitcherThrow.zoneId) || STRIKE_ZONES[4];
-          pRow = sz.row;
-          pCol = sz.col;
-        }
-
-        const rowDiff = Math.abs(bZone.row - pRow);
-        const colDiff = Math.abs(bZone.col - pCol);
-        const factorMap = [1.0, 0.66, 0.33];
-        let combinedBaseProb = ((0.50 * (factorMap[rowDiff] ?? 0.33)) + (0.50 * (factorMap[colDiff] ?? 0.33))) / 2;
-
-        const typeMatched = batterGuess.type && pitcherThrow.type && (batterGuess.type.id === pitcherThrow.type.id);
-        combinedBaseProb *= typeMatched ? 1.25 : 0.85;
-
-        const speedMatched = batterGuess.speed && pitcherThrow.speed && (batterGuess.speed.id === pitcherThrow.speed.id);
-        combinedBaseProb *= speedMatched ? 1.20 : 0.88;
-
-        if (pitcherThrow.intent === "ball") combinedBaseProb *= 0.62;
-
-        const swingId = batterGuess.swing.id;
-        let swingMeetMod = 1.0, swingHitMod = 1.0;
-        if (swingId === "single") { swingMeetMod = 1.18; swingHitMod = 1.12; }
-        else if (swingId === "long") { swingMeetMod = 0.86; swingHitMod = 0.92; }
-        else if (swingId === "bunt") { swingMeetMod = 1.45; swingHitMod = 0.25; }
-        else if (swingId === "sacfly") { swingMeetMod = 1.08; swingHitMod = 0.85; }
-
-        const techMod = 1.0 + (stats.technique - 5) * 0.03 + clutchBonus;
-        const agilityMod = 1.0 + (stats.agility - 5) * 0.02;
-
-        const contactChance = Math.min(0.92, Math.max(0.08, combinedBaseProb * swingMeetMod * techMod * agilityMod));
-        const hitGivenContactChance = Math.min(0.78, Math.max(0.10, combinedBaseProb * swingHitMod * techMod));
-
-        const baseHrRatio = swingId === "long" ? 0.16 : (swingId === "single" ? 0.015 : 0.03);
-        const powerMod = 1.0 + (stats.power - 5) * 0.08 + clutchBonus;
-        const hrGivenHitChance = (rowDiff === 0 && colDiff === 0 && typeMatched)
-          ? Math.min(0.35, baseHrRatio * 1.5 * powerMod)
-          : Math.min(0.18, baseHrRatio * 0.7 * powerMod);
-
-        return { contactChance, hitGivenContactChance, hrGivenHitChance };
-      }
-
-      /* =========================================================
-       * 9. 画面描画レンダラー
-       * ========================================================= */
-      function clearControlPanel() {
-        controlPanel.innerHTML = "";
-      }
+      function updateLog(text, focus = true) { logContent.textContent = text; if (focus) logWindow.focus(); SpeechEngine.speak(text); }
+      function currentStage() { return STAGE_DEFS[state.careerStageIndex] || STAGE_DEFS[0]; }
 
       function render() {
-        updateHeaderVisibility();
-        updateStatusBar();
-        clearControlPanel();
+        const isPlay = ["struckout", "batting", "game"].includes(state.screen);
+        appHeader.classList.toggle("hidden", isPlay);
+        headerPlayerBadge.textContent = `選手：${state.player.name}（${state.player.age}歳・${getGrowthName(state.player.growthType)}・${currentStage().name}）`;
+        controlPanel.innerHTML = "";
 
-        switch (state.screen) {
-          case "title":
-            SoundEngine.playBgm("title");
-            renderTitleScreen();
-            break;
-          case "create":
-            renderCreatePlayerScreen();
-            break;
-          case "teams":
-            SoundEngine.playBgm("mode");
-            renderTeamsScreen();
-            break;
-          case "mode":
-            SoundEngine.playBgm("mode");
-            renderModeSelectScreen();
-            break;
-          case "struckout":
-            SoundEngine.playBgm("struckout");
-            renderPitchControlStep();
-            break;
-          case "batting":
-            SoundEngine.playBgm("batting");
-            renderBatControlStep();
-            break;
-          case "game":
-            SoundEngine.playBgm("game");
-            if (state.game.half === "top") renderPitchControlStep();
-            else renderBatControlStep();
-            break;
-          case "result":
-            renderResultScreen();
-            break;
-        }
+        if (state.screen === "title") { SoundEngine.playBgm("title"); renderTitle(); }
+        else if (state.screen === "create") renderCreatePlayer();
+        else if (state.screen === "career") { SoundEngine.playBgm("mode"); renderCareerScreen(); }
+        else if (state.screen === "mode") { SoundEngine.playBgm("mode"); renderModeSelect(); }
+        else if (state.screen === "struckout") { SoundEngine.playBgm("struckout"); renderStruckout(); }
+        else if (state.screen === "batting") { SoundEngine.playBgm("batting"); renderBatting(); }
+        else if (state.screen === "game") { SoundEngine.playBgm("game"); renderGameTurn(); }
+        else if (state.screen === "result") renderResult();
       }
 
-      function renderTitleScreen() {
-        clearControlPanel();
+      function renderTitle() {
         const r = state.records;
-        updateLog(`ベースボールtext タイトル画面です。\n通算戦績：${r.games}試合 ${r.wins}勝${r.losses}敗${r.draws}分 本塁打${r.homeruns}本`);
-        const stack = document.createElement("div");
-        stack.className = "btn-stack";
-
-        const btnCreate = document.createElement("button");
-        btnCreate.type = "button";
-        btnCreate.className = "primary-action";
-        btnCreate.textContent = "選手を作成する";
-        btnCreate.onclick = () => { SoundEngine.ensureContext(); state.screen = "create"; render(); };
-
-        const btnStart = document.createElement("button");
-        btnStart.type = "button";
-        btnStart.textContent = "選手作成せずにプレイ（モード選択へ）";
-        btnStart.onclick = () => { SoundEngine.ensureContext(); state.screen = "mode"; render(); };
-
-        const btnTeams = document.createElement("button");
-        btnTeams.type = "button";
-        btnTeams.textContent = "チーム編成・打順確認（全5チーム）";
-        btnTeams.onclick = () => { SoundEngine.ensureContext(); state.screen = "teams"; render(); };
-
-        stack.appendChild(btnCreate);
-        stack.appendChild(btnStart);
-        stack.appendChild(btnTeams);
-        controlPanel.appendChild(stack);
+        updateLog(`ベースボールtext Ver 2.2\n${state.player.name}（${state.player.age}歳・${getGrowthName(state.player.growthType)}・${getAgeStageLabel(state.player.age)}）\nステージ：${currentStage().name} ｜ 通算：${r.games}試合 ${r.wins}勝${r.losses}敗${r.draws}分 本塁打${r.homeruns}本`);
+        const stack = document.createElement("div"); stack.className = "btn-stack";
+        const b1 = document.createElement("button"); b1.className = "primary-action"; b1.textContent = "キャリア進行・昇格画面へ"; b1.onclick = () => { SoundEngine.ensureContext(); state.screen = "career"; render(); };
+        const b2 = document.createElement("button"); b2.textContent = "モード選択へ"; b2.onclick = () => { SoundEngine.ensureContext(); state.screen = "mode"; render(); };
+        const b3 = document.createElement("button"); b3.textContent = "選手を作成する（成長タイプ・サイコロ・年齢）"; b3.onclick = () => { SoundEngine.ensureContext(); state.screen = "create"; render(); };
+        stack.append(b1, b2, b3); controlPanel.appendChild(stack);
       }
 
-      function renderTeamsScreen() {
-        clearControlPanel();
-        const team = state.teams[state.selectedTeamIndex];
-        updateLog(`${team.name}（${team.manager}）\nエース投手：${team.aceName}\n監督が能力値から1番〜9番の打順を編成しました。`);
-
-        const wrap = document.createElement("div");
-        const selGroup = document.createElement("div");
-        selGroup.className = "form-group";
-        selGroup.innerHTML = `<label for="teamSelect">確認するチーム</label>`;
-        const sel = document.createElement("select");
-        sel.id = "teamSelect";
-        state.teams.forEach((t, i) => {
-          const opt = document.createElement("option");
-          opt.value = String(i);
-          opt.textContent = t.name;
-          if (i === state.selectedTeamIndex) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.onchange = () => {
-          state.selectedTeamIndex = Number(sel.value);
-          renderTeamsScreen();
-        };
-        selGroup.appendChild(sel);
-        wrap.appendChild(selGroup);
-
-        const table = document.createElement("table");
-        table.className = "roster-table";
-        table.innerHTML = `<thead><tr><th>打順</th><th>選手名</th><th>投打</th><th>技</th><th>筋</th><th>瞬</th><th>勝</th></tr></thead><tbody></tbody>`;
-        const tbody = table.querySelector("tbody");
-        team.lineup.forEach((p, idx) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${idx + 1}番</td><td>${p.name}</td><td>${p.hand}</td><td>${p.stats.technique}</td><td>${p.stats.power}</td><td>${p.stats.agility}</td><td>${p.stats.clutch}</td>`;
-          tbody.appendChild(tr);
-        });
-        wrap.appendChild(table);
-
-        const stack = document.createElement("div");
-        stack.className = "btn-stack";
-        stack.style.marginTop = "12px";
-
-        const regenBtn = document.createElement("button");
-        regenBtn.type = "button";
-        regenBtn.textContent = "全5チームの選手・打順を再生成してセーブ";
-        regenBtn.onclick = () => {
-          state.teams = createAllTeams();
-          saveGame(false);
-          renderTeamsScreen();
-        };
-
-        const modeBtn = document.createElement("button");
-        modeBtn.type = "button";
-        modeBtn.className = "primary-action";
-        modeBtn.textContent = "モード選択へ";
-        modeBtn.onclick = () => { state.screen = "mode"; render(); };
-
-        stack.appendChild(regenBtn);
-        stack.appendChild(modeBtn);
-        wrap.appendChild(stack);
-        controlPanel.appendChild(wrap);
-      }
-
-      function renderCreatePlayerScreen() {
-        clearControlPanel();
-        updateLog("選手作成画面です。\n名前・利き手・体格・能力値（上限10）を設定して決定を押してください。");
-
+      function renderCreatePlayer() {
+        updateLog("選手作成画面：成長タイプ・年齢・サイコロボーナスを設定してください。");
         const form = document.createElement("div");
-
-        const nameGroup = document.createElement("div");
-        nameGroup.className = "form-group";
-        nameGroup.innerHTML = `<label for="playerNameInput">1. 選手登録名</label>`;
-        const nameInput = document.createElement("input");
-        nameInput.type = "text";
-        nameInput.id = "playerNameInput";
-        nameInput.value = state.player.name;
-        nameInput.maxLength = 12;
-        nameGroup.appendChild(nameInput);
-        form.appendChild(nameGroup);
-
-        const handGroup = document.createElement("div");
-        handGroup.className = "form-group";
-        handGroup.innerHTML = `<label for="playerHandSelect">2. 利き手</label>`;
-        const handSelect = document.createElement("select");
-        handSelect.id = "playerHandSelect";
-        ["右投右打", "左投左打", "右投左打", "左投右打"].forEach(h => {
-          const opt = document.createElement("option");
-          opt.value = h;
-          opt.textContent = h;
-          if (state.player.hand === h) opt.selected = true;
-          handSelect.appendChild(opt);
+        const nameInput = document.createElement("input"); nameInput.type = "text"; nameInput.value = state.player.name;
+        const ageInput = document.createElement("input"); ageInput.type = "number"; ageInput.min = 15; ageInput.max = 45; ageInput.value = state.player.age;
+        const growthSelect = document.createElement("select");
+        Object.values(GROWTH_TYPES).forEach(gt => {
+          const opt = document.createElement("option"); opt.value = gt.id; opt.textContent = gt.name;
+          if (state.player.growthType === gt.id) opt.selected = true;
+          growthSelect.appendChild(opt);
         });
-        handGroup.appendChild(handSelect);
-        form.appendChild(handGroup);
 
-        const heightGroup = document.createElement("div");
-        heightGroup.className = "form-group";
-        heightGroup.innerHTML = `<label for="playerHeightSelect">3. 身長</label>`;
-        const heightSelect = document.createElement("select");
-        heightSelect.id = "playerHeightSelect";
-        ["低身長", "平均身長", "高身長"].forEach(h => {
-          const opt = document.createElement("option");
-          opt.value = h;
-          opt.textContent = h;
-          if (state.player.height === h) opt.selected = true;
-          heightSelect.appendChild(opt);
-        });
-        heightGroup.appendChild(heightSelect);
-        form.appendChild(heightGroup);
-
-        const weightGroup = document.createElement("div");
-        weightGroup.className = "form-group";
-        weightGroup.innerHTML = `<label for="playerWeightSelect">4. 体重</label>`;
-        const weightSelect = document.createElement("select");
-        weightSelect.id = "playerWeightSelect";
-        ["軽量", "平均", "重量"].forEach(w => {
-          const opt = document.createElement("option");
-          opt.value = w;
-          opt.textContent = w;
-          if (state.player.weight === w) opt.selected = true;
-          weightSelect.appendChild(opt);
-        });
-        weightGroup.appendChild(weightSelect);
-        form.appendChild(weightGroup);
-
-        const statDefs = [
-          { key: "stamina",     label: "スタミナ" },
-          { key: "technique",   label: "技術" },
-          { key: "power",       label: "筋力" },
-          { key: "agility",     label: "瞬発力" },
-          { key: "flexibility", label: "柔軟性" },
-          { key: "clutch",      label: "勝負強さ" }
-        ];
-
+        let rolls = [randInt(1, 6), randInt(1, 6), randInt(1, 6)];
+        let bonus = rolls.reduce((a, b) => a + b, 0);
         const tempStats = { ...state.player.stats };
 
-        statDefs.forEach(st => {
-          const row = document.createElement("div");
-          row.className = "stat-row";
-          const lbl = document.createElement("span");
-          lbl.textContent = st.label;
-          const ctrls = document.createElement("div");
-          ctrls.className = "stat-controls";
+        const box = document.createElement("div"); box.className = "bonus-box";
+        const sumEl = document.createElement("div"); sumEl.className = "bonus-summary";
+        const rollBtn = document.createElement("button"); rollBtn.textContent = "サイコロを振る（3d6）";
+        const refresh = () => { sumEl.textContent = `出目：${rolls.join("・")} ｜ 残りボーナス：${bonus}pt`; };
+        refresh();
+        rollBtn.onclick = () => { SoundEngine.playDiceRoll(); rolls = [randInt(1,6), randInt(1,6), randInt(1,6)]; bonus = rolls.reduce((a,b)=>a+b,0); refresh(); };
+        box.append(sumEl, rollBtn);
 
-          const minusBtn = document.createElement("button");
-          minusBtn.type = "button";
-          minusBtn.textContent = "－";
-          const valSpan = document.createElement("span");
-          valSpan.className = "stat-val";
-          valSpan.textContent = String(tempStats[st.key]);
-          const plusBtn = document.createElement("button");
-          plusBtn.type = "button";
-          plusBtn.textContent = "＋";
+        form.append(createField("選手名", nameInput), createField("年齢（15〜45）", ageInput), createField("成長タイプ", growthSelect), box);
 
-          minusBtn.onclick = () => {
-            if (tempStats[st.key] > 1) {
-              tempStats[st.key]--;
-              valSpan.textContent = String(tempStats[st.key]);
-              SpeechEngine.speak(`${st.label} ${tempStats[st.key]}`);
-            }
-          };
-          plusBtn.onclick = () => {
-            if (tempStats[st.key] < 10) {
-              tempStats[st.key]++;
-              valSpan.textContent = String(tempStats[st.key]);
-              SpeechEngine.speak(`${st.label} ${tempStats[st.key]}`);
-            }
-          };
-
-          ctrls.appendChild(minusBtn);
-          ctrls.appendChild(valSpan);
-          ctrls.appendChild(plusBtn);
-          row.appendChild(lbl);
-          row.appendChild(ctrls);
-          form.appendChild(row);
+        Object.keys(tempStats).forEach(k => {
+          const row = document.createElement("div"); row.className = "stat-row";
+          const span = document.createElement("span"); span.textContent = k;
+          const ctrls = document.createElement("div"); ctrls.className = "stat-controls";
+          const minus = document.createElement("button"); minus.textContent = "－";
+          const val = document.createElement("span"); val.className = "stat-val"; val.textContent = String(tempStats[k]);
+          const plus = document.createElement("button"); plus.textContent = "＋";
+          minus.onclick = () => { if (tempStats[k] > 1) { tempStats[k]--; bonus++; val.textContent = String(tempStats[k]); refresh(); } };
+          plus.onclick = () => { if (bonus > 0 && tempStats[k] < 10) { tempStats[k]++; bonus--; val.textContent = String(tempStats[k]); refresh(); } };
+          ctrls.append(minus, val, plus); row.append(span, ctrls); form.appendChild(row);
         });
 
-        const stack = document.createElement("div");
-        stack.className = "btn-stack";
-        stack.style.marginTop = "14px";
-
-        const saveBtn = document.createElement("button");
-        saveBtn.type = "button";
-        saveBtn.className = "primary-action";
-        saveBtn.textContent = "この選手で決定＆セーブ";
+        const saveBtn = document.createElement("button"); saveBtn.className = "primary-action"; saveBtn.style.marginTop = "12px"; saveBtn.textContent = "決定＆セーブ";
         saveBtn.onclick = () => {
           state.player.name = nameInput.value.trim() || "標準選手";
-          state.player.hand = handSelect.value;
-          state.player.height = heightSelect.value;
-          state.player.weight = weightSelect.value;
+          state.player.age = Math.max(15, Math.min(45, parseInt(ageInput.value, 10) || 17));
+          state.player.growthType = growthSelect.value;
           state.player.stats = { ...tempStats };
-          saveGame(false);
-          state.screen = "mode";
-          render();
+          saveGame(false); state.screen = "career"; render();
         };
-
-        const backBtn = document.createElement("button");
-        backBtn.type = "button";
-        backBtn.className = "back-btn";
-        backBtn.textContent = "タイトルへ戻る";
-        backBtn.onclick = () => { state.screen = "title"; render(); };
-
-        stack.appendChild(saveBtn);
-        stack.appendChild(backBtn);
-        form.appendChild(stack);
-        controlPanel.appendChild(form);
+        form.appendChild(saveBtn); controlPanel.appendChild(form);
       }
 
-      function renderModeSelectScreen() {
-        clearControlPanel();
-        updateLog("ゲームモード選択画面です。\nプレイするモードを選択してください。");
+      function createField(labelText, el) {
+        const g = document.createElement("div"); g.className = "form-group";
+        const l = document.createElement("label"); l.textContent = labelText;
+        g.append(l, el); return g;
+      }
 
-        const stack = document.createElement("div");
-        stack.className = "btn-stack";
-
-        const modes = [
-          { label: "ストラックアウト（守備練習）", enabled: true, action: () => startStruckout() },
-          { label: "バッティングセンター（攻撃練習）", enabled: true, action: () => startBattingCenter() },
-          { label: "草野球・3イニング制（ランダムチーム対戦）", enabled: true, action: () => startKusayakyu(3) },
-          { label: "草野球・9イニング制（ランダムチーム対戦）", enabled: true, action: () => startKusayakyu(9) },
-          { label: "チーム編成・打順確認（全5チーム）", enabled: true, action: () => { state.screen = "teams"; render(); } },
-          { label: "地域リーグ・甲子園・プロ・メジャー・WBC（今後実装予定）", enabled: false }
-        ];
-
-        modes.forEach(m => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          if (m.enabled) {
-            btn.className = "primary-action";
-            btn.textContent = m.label;
-            btn.onclick = () => { SoundEngine.ensureContext(); m.action(); };
-          } else {
-            btn.disabled = true;
-            btn.textContent = m.label;
-          }
-          stack.appendChild(btn);
+      function renderCareerScreen() {
+        updateLog(`キャリア進行画面\n現在：${currentStage().name} ｜ ${state.player.age}歳（${getGrowthName(state.player.growthType)}） ｜ ${state.records.wins}勝`);
+        const wrap = document.createElement("div");
+        STAGE_DEFS.forEach((st, idx) => {
+          const unlocked = st.checkUnlock(state.player, state.records);
+          const isCurrent = idx === state.careerStageIndex;
+          const card = document.createElement("div"); card.className = `stage-card ${isCurrent ? "active" : unlocked ? "unlocked" : ""}`;
+          card.innerHTML = `<div class="stage-title">${idx + 1}. ${st.name} ${isCurrent ? "【現在】" : unlocked ? "【挑戦可】" : "【未解放】"}</div><div class="stage-meta">昇格条件：${st.reqText}</div>`;
+          const btn = document.createElement("button"); btn.disabled = !unlocked || isCurrent;
+          btn.textContent = isCurrent ? "参加中" : unlocked ? `${st.name}へ昇格・移動` : "条件未達成";
+          btn.onclick = () => { state.careerStageIndex = idx; saveGame(false); updateLog(`${st.name}へ昇格しました！`); renderCareerScreen(); };
+          card.appendChild(btn); wrap.appendChild(card);
         });
-
-        controlPanel.appendChild(stack);
+        const ageBtn = document.createElement("button"); ageBtn.className = "primary-action"; ageBtn.textContent = "シーズンを1年進める（加齢＆セーブ）";
+        ageBtn.onclick = () => { const log = advanceCareerYear(state.player, 1); saveGame(false); updateLog(`1年経過しました。\n${log}`); renderCareerScreen(); };
+        const backBtn = document.createElement("button"); backBtn.className = "back-btn"; backBtn.textContent = "モード選択へ"; backBtn.onclick = () => { state.screen = "mode"; render(); };
+        wrap.append(ageBtn, backBtn); controlPanel.appendChild(wrap);
       }
 
-      /* =========================================================
-       * 10. モード開始
-       * ========================================================= */
-      function startStruckout() {
-        state.screen = "struckout";
-        state.struckout = { totalTargets: 9, ballsLeft: 12, hitTargets: [] };
-        proposeCatcherSign(true);
-        render();
-      }
-
-      function startBattingCenter() {
-        state.screen = "batting";
-        state.batting = { totalBalls: 10, ballsLeft: 10, hits: 0, homeruns: 0 };
-        proposeCoachSign();
-        render();
-      }
-
-      function startKusayakyu(innings) {
-        const cpuTeam = state.teams[Math.floor(Math.random() * state.teams.length)];
-        const firstBatter = cpuTeam.lineup[0];
-        state.screen = "game";
-        state.game = {
-          maxInnings: innings,
-          inning: 1,
-          half: "top",
-          playerScore: 0,
-          cpuScore: 0,
-          outs: 0,
-          strikes: 0,
-          balls: 0,
-          runners: [false, false, false],
-          inningHits: 0,
-          cpuTeamName: cpuTeam.name,
-          cpuLineupIdx: 0,
-          batterName: firstBatter.name,
-          batterHand: firstBatter.hand.includes("左打") ? "左打" : "右打"
-        };
-        proposeCatcherSign(false);
-        render();
-      }
-
-      function advanceCpuBatter() {
-        const team = state.teams.find(t => t.name === state.game.cpuTeamName) || state.teams[0];
-        state.game.cpuLineupIdx = (state.game.cpuLineupIdx + 1) % team.lineup.length;
-        const nextB = team.lineup[state.game.cpuLineupIdx];
-        state.game.batterName = nextB.name;
-        state.game.batterHand = nextB.hand.includes("左打") ? "左打" : "右打";
-      }
-
-      /* =========================================================
-       * 11. コース選択グリッド & 対話型ステップ
-       * ========================================================= */
-      function createZoneGridPanel(zoneList, rowsCount, batterHand, onSelectZone, disabledIds = []) {
-        const wrapper = document.createElement("div");
-        wrapper.className = "zone-wrapper";
-        const grid = document.createElement("div");
-        grid.className = "zone-grid";
-        grid.setAttribute("role", "grid");
-        const cellButtons = [];
-
-        for (let r = 0; r < rowsCount; r++) {
-          const rowDiv = document.createElement("div");
-          rowDiv.setAttribute("role", "row");
-          rowDiv.style.display = "contents";
-          for (let c = 0; c < 3; c++) {
-            const z = zoneList.find(item => item.row === r && item.col === c);
-            const label = getZoneLabel(z.id, batterHand);
-            const isHit = disabledIds.includes(z.id);
-
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "zone-cell";
-            btn.setAttribute("role", "gridcell");
-            btn.dataset.row = String(r);
-            btn.dataset.col = String(c);
-
-            const displayNum = z.id < 100 ? z.id : (r * 3 + c + 1);
-            btn.setAttribute("aria-label", `${displayNum}番 ${label}${isHit ? "（抜済）" : ""}`);
-            btn.innerHTML = `<span class="zone-num">${displayNum}${isHit ? "済" : ""}</span><span>${label}</span>`;
-            btn.onclick = () => onSelectZone(z.id);
-
-            btn.addEventListener("keydown", (e) => {
-              let nr = r, nc = c;
-              if (e.key === "ArrowUp") nr = Math.max(0, r - 1);
-              else if (e.key === "ArrowDown") nr = Math.min(rowsCount - 1, r + 1);
-              else if (e.key === "ArrowLeft") nc = Math.max(0, c - 1);
-              else if (e.key === "ArrowRight") nc = Math.min(2, c + 1);
-              else return;
-              e.preventDefault();
-              const target = cellButtons.find(b => Number(b.dataset.row) === nr && Number(b.dataset.col) === nc);
-              if (target) target.focus();
-            });
-
-            cellButtons.push(btn);
-            rowDiv.appendChild(btn);
-          }
-          grid.appendChild(rowDiv);
-        }
-        wrapper.appendChild(grid);
-        return wrapper;
-      }
-
-      function buildPitchHeader() {
-        if (state.screen === "struckout") {
-          const s = state.struckout;
-          return `ストラックアウト：残り${s.ballsLeft}球・抜いた的${s.totalTargets}枚中${s.hitTargets.length}枚`;
-        }
-        return `${buildGameHeaderLines()}\n相手：${state.game.cpuLineupIdx + 1}番 ${state.game.batterName}（${state.game.batterHand}）`;
-      }
-
-      function renderPitchControlStep(skipLogReset = false) {
-        clearControlPanel();
-        const isStruckout = state.screen === "struckout";
-        const batterHand = isStruckout ? "右打" : state.game.batterHand;
-        const disabledIds = isStruckout ? state.struckout.hitTargets : [];
-
-        if (state.pitchStep === "chat") {
-          if (!skipLogReset) updateLog(`${buildPitchHeader()}\n${buildCatcherSpeech(batterHand)}`);
-          const stack = document.createElement("div");
-          stack.className = "btn-stack";
-
-          const okBtn = document.createElement("button");
-          okBtn.type = "button"; okBtn.className = "primary-action"; okBtn.textContent = "OK！投げる";
-          okBtn.onclick = () => executePitch();
-
-          const chTypeBtn = document.createElement("button");
-          chTypeBtn.type = "button"; chTypeBtn.textContent = "球種を変える";
-          chTypeBtn.onclick = () => { state.pitchStep = "editType"; renderPitchControlStep(false); };
-
-          const chZoneBtn = document.createElement("button");
-          chZoneBtn.type = "button"; chZoneBtn.textContent = "コースを変える";
-          chZoneBtn.onclick = () => { state.pitchStep = isStruckout ? "editZone" : "editIntent"; renderPitchControlStep(false); };
-
-          const chSpeedBtn = document.createElement("button");
-          chSpeedBtn.type = "button"; chSpeedBtn.textContent = "球速を変える";
-          chSpeedBtn.onclick = () => { state.pitchStep = "editSpeed"; renderPitchControlStep(false); };
-
-          const rerollBtn = document.createElement("button");
-          rerollBtn.type = "button"; rerollBtn.className = "back-btn"; rerollBtn.textContent = "別のサインをくれ";
-          rerollBtn.onclick = () => { proposeCatcherSign(isStruckout); state.pitchChatReply = "了解、別の配球だな。"; renderPitchControlStep(false); };
-
-          stack.append(okBtn, chTypeBtn, chZoneBtn, chSpeedBtn, rerollBtn);
-          controlPanel.appendChild(stack);
-        } else if (state.pitchStep === "editType") {
-          updateLog(`${buildPitchHeader()}\nキャッチャー「どの球種でいく？」`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          PITCH_TYPES.forEach(pt => {
-            const btn = document.createElement("button"); btn.type = "button"; btn.textContent = `${pt.name}で`;
-            btn.onclick = () => { state.selectedPitch.type = pt; state.pitchChatReply = `了解！${pt.name}だな。`; state.pitchStep = "chat"; renderPitchControlStep(false); };
-            stack.appendChild(btn);
-          });
-          stack.appendChild(createBackToChatBtn(() => { state.pitchStep = "chat"; renderPitchControlStep(false); }));
-          controlPanel.appendChild(stack);
-        } else if (state.pitchStep === "editIntent") {
-          updateLog(`${buildPitchHeader()}\nキャッチャー「ストライクかボールか？」`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          const sBtn = document.createElement("button"); sBtn.type = "button"; sBtn.textContent = "ストライクで";
-          sBtn.onclick = () => { state.selectedPitch.intent = "strike"; state.pitchStep = "editZone"; renderPitchControlStep(false); };
-          const bBtn = document.createElement("button"); bBtn.type = "button"; bBtn.textContent = "ボールで";
-          bBtn.onclick = () => { state.selectedPitch.intent = "ball"; state.pitchStep = "editZone"; renderPitchControlStep(false); };
-          stack.append(sBtn, bBtn, createBackToChatBtn(() => { state.pitchStep = "chat"; renderPitchControlStep(false); }));
-          controlPanel.appendChild(stack);
-        } else if (state.pitchStep === "editZone") {
-          const isBall = !isStruckout && state.selectedPitch.intent === "ball";
-          updateLog(`${buildPitchHeader()}\nキャッチャー「どのコースに構える？」`);
-          if (isBall) {
-            controlPanel.appendChild(createZoneGridPanel(BALL_ZONES, 2, batterHand, (zoneId) => {
-              state.selectedPitch.zoneId = zoneId; state.pitchChatReply = `よし、${getZoneLabel(zoneId, batterHand)}だな。`; state.pitchStep = "chat"; renderPitchControlStep(false);
-            }, []));
-          } else {
-            controlPanel.appendChild(createZoneGridPanel(STRIKE_ZONES, 3, batterHand, (zoneId) => {
-              state.selectedPitch.intent = "strike"; state.selectedPitch.zoneId = zoneId; state.pitchChatReply = `よし、${getZoneLabel(zoneId, batterHand)}だな。`; state.pitchStep = "chat"; renderPitchControlStep(false);
-            }, disabledIds));
-          }
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          stack.appendChild(createBackToChatBtn(() => { state.pitchStep = "chat"; renderPitchControlStep(false); }));
-          controlPanel.appendChild(stack);
-        } else if (state.pitchStep === "editSpeed") {
-          updateLog(`${buildPitchHeader()}\nキャッチャー「球速はどうする？」`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          PITCH_SPEEDS.forEach(sp => {
-            const btn = document.createElement("button"); btn.type = "button"; btn.textContent = `${sp.name}で`;
-            btn.onclick = () => { state.selectedPitch.speed = sp; state.pitchChatReply = `OK、${sp.name}でいこう！`; state.pitchStep = "chat"; renderPitchControlStep(false); };
-            stack.appendChild(btn);
-          });
-          stack.appendChild(createBackToChatBtn(() => { state.pitchStep = "chat"; renderPitchControlStep(false); }));
-          controlPanel.appendChild(stack);
-        }
-      }
-
-      function buildBatHeader() {
-        if (state.screen === "batting") return `バッティングセンター：残り${state.batting.ballsLeft}球・安打${state.batting.hits}本`;
-        return buildGameHeaderLines();
-      }
-
-      function renderBatControlStep(skipLogReset = false) {
-        clearControlPanel();
-        const batterHand = state.player.hand;
-
-        if (state.batStep === "chat") {
-          if (!skipLogReset) updateLog(`${buildBatHeader()}\n${buildCoachSpeech(batterHand)}`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          const sw = state.selectedBat.swing;
-
-          const okBtn = document.createElement("button");
-          okBtn.type = "button"; okBtn.className = "primary-action";
-          okBtn.textContent = sw.id === "wait" ? "OK！見送る" : (sw.id === "whiff" ? "OK！空振りする" : (sw.id === "bunt" ? "OK！バントする" : "OK！打つ"));
-          okBtn.onclick = () => executeBat();
-          stack.appendChild(okBtn);
-
-          const chSwingBtn = document.createElement("button");
-          chSwingBtn.type = "button"; chSwingBtn.textContent = "作戦を変える";
-          chSwingBtn.onclick = () => { state.batStep = "editSwing"; renderBatControlStep(false); };
-          stack.appendChild(chSwingBtn);
-
-          if (sw.needsTarget) {
-            const tBtn = document.createElement("button"); tBtn.type = "button"; tBtn.textContent = "球種狙いを変える";
-            tBtn.onclick = () => { state.batStep = "editType"; renderBatControlStep(false); };
-            const zBtn = document.createElement("button"); zBtn.type = "button"; zBtn.textContent = "狙いコースを変える";
-            zBtn.onclick = () => { state.batStep = "editZone"; renderBatControlStep(false); };
-            const sBtn = document.createElement("button"); sBtn.type = "button"; sBtn.textContent = "狙い球速を変える";
-            sBtn.onclick = () => { state.batStep = "editSpeed"; renderBatControlStep(false); };
-            stack.append(tBtn, zBtn, sBtn);
-          }
-
-          const rerollBtn = document.createElement("button");
-          rerollBtn.type = "button"; rerollBtn.className = "back-btn"; rerollBtn.textContent = "別のサインをくれ";
-          rerollBtn.onclick = () => { proposeCoachSign(); state.batChatReply = "よし、別の作戦を出そう。"; renderBatControlStep(false); };
-          stack.appendChild(rerollBtn);
-          controlPanel.appendChild(stack);
-        } else if (state.batStep === "editSwing") {
-          updateLog(`${buildBatHeader()}\nコーチ「どの作戦でいく？」`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          SWING_ACTIONS.forEach(sw => {
-            const btn = document.createElement("button"); btn.type = "button"; btn.textContent = `${sw.name}で`;
-            btn.onclick = () => {
-              state.selectedBat.swing = sw;
-              if (sw.needsTarget) {
-                if (!state.selectedBat.type) state.selectedBat.type = PITCH_TYPES[0];
-                if (!state.selectedBat.zoneId) state.selectedBat.zoneId = 5;
-                if (!state.selectedBat.speed) state.selectedBat.speed = PITCH_SPEEDS[1];
-              }
-              state.batChatReply = `了解！${sw.name}だな。`; state.batStep = "chat"; renderBatControlStep(false);
-            };
-            stack.appendChild(btn);
-          });
-          stack.appendChild(createBackToChatBtn(() => { state.batStep = "chat"; renderBatControlStep(false); }));
-          controlPanel.appendChild(stack);
-        } else if (state.batStep === "editType") {
-          updateLog(`${buildBatHeader()}\nコーチ「どの球種を狙う？」`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          PITCH_TYPES.forEach(pt => {
-            const btn = document.createElement("button"); btn.type = "button"; btn.textContent = `${pt.name}狙いで`;
-            btn.onclick = () => { state.selectedBat.type = pt; state.batChatReply = `よし、${pt.name}狙いだ！`; state.batStep = "chat"; renderBatControlStep(false); };
-            stack.appendChild(btn);
-          });
-          stack.appendChild(createBackToChatBtn(() => { state.batStep = "chat"; renderBatControlStep(false); }));
-          controlPanel.appendChild(stack);
-        } else if (state.batStep === "editZone") {
-          updateLog(`${buildBatHeader()}\nコーチ「どのコースを張る？」`);
-          controlPanel.appendChild(createZoneGridPanel(STRIKE_ZONES, 3, batterHand, (zoneId) => {
-            state.selectedBat.zoneId = zoneId; state.batChatReply = `分かった、${getZoneLabel(zoneId, batterHand)}だな！`; state.batStep = "chat"; renderBatControlStep(false);
-          }));
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          stack.appendChild(createBackToChatBtn(() => { state.batStep = "chat"; renderBatControlStep(false); }));
-          controlPanel.appendChild(stack);
-        } else if (state.batStep === "editSpeed") {
-          updateLog(`${buildBatHeader()}\nコーチ「どの球速に合わせる？」`);
-          const stack = document.createElement("div"); stack.className = "btn-stack";
-          PITCH_SPEEDS.forEach(sp => {
-            const btn = document.createElement("button"); btn.type = "button"; btn.textContent = `${sp.name}で`;
-            btn.onclick = () => { state.selectedBat.speed = sp; state.batChatReply = `OK、${sp.name}に合わせろ！`; state.batStep = "chat"; renderBatControlStep(false); };
-            stack.appendChild(btn);
-          });
-          stack.appendChild(createBackToChatBtn(() => { state.batStep = "chat"; renderBatControlStep(false); }));
-          controlPanel.appendChild(stack);
-        }
-      }
-
-      function createBackToChatBtn(onClick) {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "back-btn"; btn.textContent = "相談画面へ戻る"; btn.onclick = onClick;
-        return btn;
-      }
-
-      /* =========================================================
-       * 12. 投球・打撃の実行判定
-       * ========================================================= */
-      function executePitch() {
-        if (state.isBusy) return;
-        state.isBusy = true;
-        clearControlPanel();
-        SoundEngine.playPitchWhoosh(state.selectedPitch.speed.id);
-        updateLog("実況「振りかぶって、投げました！」");
-        setTimeout(() => {
-          state.isBusy = false;
-          if (state.screen === "struckout") resolveStruckoutPitch();
-          else if (state.screen === "game") resolveGameDefensePitch();
-        }, 1000);
-      }
-
-      function resolveStruckoutPitch() {
-        const s = state.struckout;
-        SoundEngine.playMittCatch(state.selectedPitch.speed.id);
-        s.ballsLeft--;
-
-        const isAccurate = Math.random() < (0.58 + state.player.stats.technique * 0.032);
-        let msg = "";
-        if (isAccurate) {
-          if (!s.hitTargets.includes(state.selectedPitch.zoneId)) {
-            s.hitTargets.push(state.selectedPitch.zoneId);
-            SoundEngine.playCrowdCheer("applause");
-            msg = `実況「見事！${state.selectedPitch.zoneId}番を射抜きました！」`;
-          } else {
-            msg = `${state.selectedPitch.zoneId}番に決まりましたが、すでに抜いた的です。`;
-          }
-        } else {
-          msg = "実況「わずかに外れた！」";
-        }
-
-        updateStatusBar();
-        if (s.hitTargets.length >= s.totalTargets || s.ballsLeft <= 0) {
-          if (s.hitTargets.length >= s.totalTargets) SoundEngine.playCrowdCheer("homerun");
-          showResultScreen(`ストラックアウト ${s.hitTargets.length >= s.totalTargets ? "パーフェクト！" : "終了！"}\n抜いた的：${s.totalTargets}枚中${s.hitTargets.length}枚`);
-          return;
-        }
-        proposeCatcherSign(true);
-        updateLog(`${msg}\nストラックアウト：残り${s.ballsLeft}球・抜いた的${s.totalTargets}枚中${s.hitTargets.length}枚\n${buildCatcherSpeech("右打")}`);
-        renderPitchControlStep(true);
-      }
-
-      function resolveGameDefensePitch() {
-        const g = state.game;
-        const p = state.selectedPitch;
-        const team = state.teams.find(t => t.name === g.cpuTeamName) || state.teams[0];
-        const batterStats = team.lineup[g.cpuLineupIdx]?.stats || { technique: 5, power: 5, agility: 5 };
-
-        const cpuGuess = {
-          swing: SWING_ACTIONS[Math.random() < 0.35 ? 0 : 1],
-          type: PITCH_TYPES[Math.floor(Math.random() * PITCH_TYPES.length)],
-          zoneId: Math.floor(Math.random() * 9) + 1,
-          speed: PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)]
-        };
-
-        const probs = calculateBattingProbabilities(cpuGuess, p, batterStats, 0);
-        let resultLine = "";
-        let batterChanged = false;
-
-        if (p.intent === "ball") {
-          if (Math.random() < probs.contactChance * 0.45) {
-            SoundEngine.playBatCrack("single", p.speed.id);
-            if (Math.random() < probs.hitGivenContactChance * 0.7) {
-              resultLine = Commentary.hit();
-              advanceRunnersOnHit("cpu"); resetCount(); batterChanged = true;
-            } else {
-              g.outs++; resetCount(); batterChanged = true;
-              SoundEngine.playCrowdCheer("applause");
-              resultLine = Commentary.out();
-            }
-          } else if (Math.random() < 0.22) {
-            SoundEngine.playMittCatch(p.speed.id); g.strikes++;
-            if (g.strikes >= 3) { g.outs++; resetCount(); batterChanged = true; SoundEngine.playCrowdCheer("applause"); resultLine = Commentary.strikeout(); }
-            else resultLine = Commentary.strike();
-          } else {
-            SoundEngine.playMittCatch(p.speed.id); g.balls++;
-            if (g.balls >= 4) { resultLine = "実況「フォアボールで出塁。」"; advanceRunnersOnWalk("cpu"); resetCount(); batterChanged = true; }
-            else resultLine = Commentary.ball();
-          }
-        } else {
-          if (Math.random() < probs.contactChance) {
-            SoundEngine.playBatCrack("single", p.speed.id);
-            const hitProb = probs.hitGivenContactChance * (p.type.id !== "straight" ? 0.85 : 1.0);
-            if (Math.random() < hitProb) {
-              resultLine = Commentary.hit();
-              advanceRunnersOnHit("cpu"); resetCount(); batterChanged = true;
-            } else if (g.strikes < 2 && Math.random() < 0.35) {
-              g.strikes++; resultLine = "実況「ファウルで粘ります。」";
-            } else {
-              g.outs++; resetCount(); batterChanged = true;
-              SoundEngine.playCrowdCheer("applause");
-              resultLine = Commentary.out();
-            }
-          } else {
-            SoundEngine.playMittCatch(p.speed.id); g.strikes++;
-            if (g.strikes >= 3) { g.outs++; resetCount(); batterChanged = true; SoundEngine.playCrowdCheer("applause"); resultLine = Commentary.strikeout(); }
-            else resultLine = Commentary.strike();
-          }
-        }
-
-        if (batterChanged) advanceCpuBatter();
-        updateStatusBar();
-        if (g.outs >= 3) { handleThreeOuts(resultLine); return; }
-
-        proposeCatcherSign(false);
-        updateLog(`${resultLine}\n${buildPitchHeader()}\n${buildCatcherSpeech(g.batterHand)}`);
-        renderPitchControlStep(true);
-      }
-
-      function generateCpuPitch() {
-        const type = PITCH_TYPES[Math.floor(Math.random() * PITCH_TYPES.length)];
-        const speed = PITCH_SPEEDS[Math.floor(Math.random() * PITCH_SPEEDS.length)];
-        if (Math.random() < 0.32) {
-          return { type, intent: "ball", zoneId: BALL_ZONES[Math.floor(Math.random() * BALL_ZONES.length)].id, speed };
-        }
-        return { type, intent: "strike", zoneId: STRIKE_ZONES[Math.floor(Math.random() * STRIKE_ZONES.length)].id, speed };
-      }
-
-      function executeBat() {
-        if (state.isBusy) return;
-        state.isBusy = true;
-        clearControlPanel();
-        const cpuPitch = generateCpuPitch();
-        SoundEngine.playPitchWhoosh(cpuPitch.speed.id);
-        updateLog("実況「ピッチャー、投げました！」");
-        setTimeout(() => {
-          state.isBusy = false;
-          if (state.screen === "batting") resolveBattingCenterSwing(cpuPitch);
-          else if (state.screen === "game") resolveGameOffenseSwing(cpuPitch);
-        }, 1000);
-      }
-
-      function resolveBattingCenterSwing(cpuPitch) {
-        const b = state.batting;
-        const swingId = state.selectedBat.swing.id;
-        b.ballsLeft--;
-        let resultMsg = "";
-
-        if (swingId === "wait") {
-          SoundEngine.playMittCatch(cpuPitch.speed.id);
-          resultMsg = cpuPitch.intent === "ball" ? Commentary.ball() : Commentary.strike();
-        } else if (swingId === "whiff") {
-          SoundEngine.playMittCatch(cpuPitch.speed.id);
-          resultMsg = "実況「空振り！ストライク！」";
-        } else {
-          const probs = calculateBattingProbabilities(state.selectedBat, cpuPitch, state.player.stats, 0);
-          if (Math.random() < probs.contactChance) {
-            SoundEngine.playBatCrack(swingId, cpuPitch.speed.id);
-            if (swingId === "bunt") { SoundEngine.playCrowdCheer("applause"); resultMsg = Commentary.bunt(); }
-            else if (swingId === "sacfly") { SoundEngine.playCrowdCheer("applause"); resultMsg = Commentary.sacfly(); }
-            else if (Math.random() < probs.hitGivenContactChance) {
-              if (Math.random() < probs.hrGivenHitChance) {
-                b.hits++; b.homeruns++; state.records.homeruns++; saveGame(false);
-                SoundEngine.playCrowdCheer("homerun"); resultMsg = Commentary.hr();
-              } else {
-                b.hits++; SoundEngine.playCrowdCheer("hit"); resultMsg = Commentary.hit();
-              }
-            } else {
-              resultMsg = Commentary.out();
-            }
-          } else {
-            SoundEngine.playMittCatch(cpuPitch.speed.id);
-            resultMsg = "実況「空振り！ストライク！」";
-          }
-        }
-
-        updateStatusBar();
-        if (b.ballsLeft <= 0) {
-          showResultScreen(`バッティングセンター終了！\n結果：${b.totalBalls}球中 安打${b.hits}本（本塁打${b.homeruns}本）`);
-          return;
-        }
-        proposeCoachSign();
-        updateLog(`${resultMsg}\nバッティングセンター：残り${b.ballsLeft}球・安打${b.hits}本\n${buildCoachSpeech(state.player.hand)}`);
-        renderBatControlStep(true);
-      }
-
-      function resolveGameOffenseSwing(cpuPitch) {
-        const g = state.game;
-        const swingId = state.selectedBat.swing.id;
-        const isClutch = (g.inning === g.maxInnings && g.playerScore < g.cpuScore) || (g.runners[0] && g.runners[1] && g.runners[2]);
-        const clutchBonus = isClutch ? state.player.stats.clutch * 0.025 : 0;
-        let resultLine = "";
-
-        if (swingId === "wait") {
-          SoundEngine.playMittCatch(cpuPitch.speed.id);
-          if (cpuPitch.intent === "ball") {
-            g.balls++;
-            if (g.balls >= 4) { SoundEngine.playCrowdCheer("applause"); resultLine = "実況「よく見た！フォアボール！」"; advanceRunnersOnWalk("player"); resetCount(); }
-            else resultLine = Commentary.ball();
-          } else {
-            g.strikes++;
-            if (g.strikes >= 3) { g.outs++; resetCount(); resultLine = "実況「見逃し三振！」"; }
-            else resultLine = Commentary.strike();
-          }
-        } else if (swingId === "whiff") {
-          SoundEngine.playMittCatch(cpuPitch.speed.id); g.strikes++;
-          if (g.strikes >= 3) { g.outs++; resetCount(); resultLine = Commentary.strikeout(); }
-          else resultLine = "実況「空振り！ストライク！」";
-        } else {
-          const probs = calculateBattingProbabilities(state.selectedBat, cpuPitch, state.player.stats, clutchBonus);
-          if (Math.random() < probs.contactChance) {
-            SoundEngine.playBatCrack(swingId, cpuPitch.speed.id);
-            if (swingId === "bunt") {
-              const hasRunner = g.runners[0] || g.runners[1] || g.runners[2];
-              g.outs++; resetCount();
-              if (hasRunner && g.outs < 3) {
-                let scored = 0; if (g.runners[2]) scored++;
-                g.runners[2] = g.runners[1]; g.runners[1] = g.runners[0]; g.runners[0] = false;
-                if (scored > 0) { g.playerScore += scored; SoundEngine.playCrowdCheer("hit"); resultLine = "実況「スクイズ成功！1点追加！」"; }
-                else { SoundEngine.playCrowdCheer("applause"); resultLine = Commentary.bunt(); }
-              } else resultLine = Commentary.out();
-            } else if (swingId === "sacfly") {
-              g.outs++; resetCount();
-              if (g.runners[2] && g.outs < 3) { g.runners[2] = false; g.playerScore += 1; SoundEngine.playCrowdCheer("hit"); resultLine = Commentary.sacfly(); }
-              else resultLine = Commentary.out();
-            } else if (Math.random() < probs.hitGivenContactChance) {
-              if (Math.random() < probs.hrGivenHitChance) {
-                const runs = 1 + g.runners.filter(Boolean).length;
-                g.playerScore += runs; state.records.homeruns++; g.runners = [false, false, false]; resetCount();
-                SoundEngine.playCrowdCheer("homerun"); resultLine = `${Commentary.hr()} ${runs}点追加！`;
-              } else {
-                const prev = g.playerScore; advanceRunnersOnHit("player"); resetCount();
-                SoundEngine.playCrowdCheer(g.playerScore > prev ? "homerun" : "hit");
-                resultLine = g.playerScore > prev ? "実況「タイムリー！1点追加！」" : Commentary.hit();
-              }
-            } else if (g.strikes < 2 && Math.random() < 0.45) {
-              g.strikes++; resultLine = "実況「ファウルで粘ります。」";
-            } else {
-              g.outs++; resetCount(); resultLine = Commentary.out();
-            }
-          } else {
-            SoundEngine.playMittCatch(cpuPitch.speed.id); g.strikes++;
-            if (g.strikes >= 3) { g.outs++; resetCount(); resultLine = Commentary.strikeout(); }
-            else resultLine = Commentary.strike();
-          }
-        }
-
-        updateStatusBar();
-        if (g.inning >= g.maxInnings && g.half === "bottom" && g.playerScore > g.cpuScore) {
-          finishMatch(`${resultLine}\nサヨナラ勝ち！ 試合終了！`);
-          return;
-        }
-        if (g.outs >= 3) { handleThreeOuts(resultLine); return; }
-
-        proposeCoachSign();
-        updateLog(`${resultLine}\n${buildGameHeaderLines()}\n${buildCoachSpeech(state.player.hand)}`);
-        renderBatControlStep(true);
-      }
-
-      /* =========================================================
-       * 13. 進塁・攻守交代・試合終了・セーブ
-       * ========================================================= */
-      function resetCount() { state.game.strikes = 0; state.game.balls = 0; }
-
-      function advanceRunnersOnHit(side) {
-        const g = state.game;
-        let scored = 0; if (g.runners[2]) scored++;
-        g.runners[2] = g.runners[1]; g.runners[1] = g.runners[0]; g.runners[0] = true;
-        if (scored > 0) { if (side === "player") g.playerScore += scored; else g.cpuScore += scored; }
-      }
-
-      function advanceRunnersOnWalk(side) {
-        const g = state.game;
-        if (g.runners[0] && g.runners[1] && g.runners[2]) {
-          if (side === "player") g.playerScore++; else g.cpuScore++;
-        } else if (g.runners[0] && g.runners[1]) g.runners[2] = true;
-        else if (g.runners[0]) g.runners[1] = true;
-        else g.runners[0] = true;
-      }
-
-      function handleThreeOuts(lastPlayText) {
-        const g = state.game;
-        g.outs = 0; g.strikes = 0; g.balls = 0; g.runners = [false, false, false];
-        if (g.half === "top") {
-          if (g.inning >= g.maxInnings && g.playerScore > g.cpuScore) {
-            finishMatch(`${lastPlayText}\n3アウト！ 試合終了！`);
-            return;
-          }
-          g.half = "bottom"; proposeCoachSign(); updateStatusBar();
-          updateLog(`${lastPlayText}\n実況「3アウト！攻守交代です！」\n${buildGameHeaderLines()}\n${buildCoachSpeech(state.player.hand)}`);
-          renderBatControlStep(true);
-        } else {
-          if (g.inning >= g.maxInnings) {
-            finishMatch(`${lastPlayText}\n3アウト！ 試合終了！`);
-            return;
-          }
-          g.inning++; g.half = "top"; proposeCatcherSign(false); updateStatusBar();
-          updateLog(`${lastPlayText}\n実況「3アウト！攻守交代です！」\n${buildPitchHeader()}\n${buildCatcherSpeech(g.batterHand)}`);
-          renderPitchControlStep(true);
-        }
-      }
-
-      function finishMatch(headline) {
-        const g = state.game;
-        state.records.games++;
-        if (g.playerScore > g.cpuScore) { state.records.wins++; SoundEngine.playCrowdCheer("homerun"); }
-        else if (g.playerScore < g.cpuScore) state.records.losses++;
-        else state.records.draws++;
-        saveGame(false);
-        showResultScreen(`${headline}\n最終スコア：あなた${g.playerScore}点-相手${g.cpuScore}点`);
-      }
-
-      let lastResultMessage = "";
-      function showResultScreen(message) { lastResultMessage = message; state.screen = "result"; render(); }
-
-      function renderResultScreen() {
-        clearControlPanel();
-        updateLog(lastResultMessage);
+      function renderModeSelect() {
+        updateLog(`モード選択（${currentStage().name}）`);
         const stack = document.createElement("div"); stack.className = "btn-stack";
-        const modeBtn = document.createElement("button"); modeBtn.type = "button"; modeBtn.className = "primary-action"; modeBtn.textContent = "モード選択へ戻る";
-        modeBtn.onclick = () => { state.screen = "mode"; render(); };
-        const titleBtn = document.createElement("button"); titleBtn.type = "button"; titleBtn.className = "back-btn"; titleBtn.textContent = "タイトル画面へ戻る";
-        titleBtn.onclick = () => { state.screen = "title"; render(); };
-        stack.append(modeBtn, titleBtn);
+        const items = [
+          { text: "キャリア進行・昇格画面へ", fn: () => { state.screen = "career"; render(); } },
+          { text: "ストラックアウト", fn: () => { state.screen = "struckout"; state.struckout = { totalTargets: 9, ballsLeft: 12, hitTargets: [] }; render(); } },
+          { text: "バッティングセンター", fn: () => { state.screen = "batting"; state.batting = { totalBalls: 10, ballsLeft: 10, hits: 0, homeruns: 0 }; render(); } },
+          { text: `${currentStage().name}・3イニング試合`, fn: () => { const t = state.teams[randInt(0, state.teams.length - 1)]; state.screen = "game"; state.game = { maxInnings: 3, inning: 1, half: "top", playerScore: 0, cpuScore: 0, outs: 0, strikes: 0, balls: 0, cpuTeamName: t.name }; render(); } }
+        ];
+        items.forEach(it => { const b = document.createElement("button"); b.className = "primary-action"; b.textContent = it.text; b.onclick = () => { SoundEngine.ensureContext(); it.fn(); }; stack.appendChild(b); });
         controlPanel.appendChild(stack);
       }
 
-      /* =========================================================
-       * 14. 下部設定フッター
-       * ========================================================= */
-      const toggleTtsBtn = document.getElementById("toggleTtsBtn");
-      const ttsRateSelect = document.getElementById("ttsRateSelect");
-      const toggleBgmBtn = document.getElementById("toggleBgmBtn");
-      const manualSaveBtn = document.getElementById("manualSaveBtn");
-      const footerTitleBtn = document.getElementById("footerTitleBtn");
+      function renderStruckout() {
+        const s = state.struckout;
+        updateLog(`キャッチャー「外角高めに投げろ！」（残り${s.ballsLeft}球・${s.hitTargets.length}/9）`);
+        const b = document.createElement("button"); b.className = "primary-action"; b.textContent = "OK！投げる";
+        b.onclick = () => {
+          s.ballsLeft--;
+          if (Math.random() < 0.65 + state.player.stats.technique * 0.03) {
+            const z = randInt(1, 9); if (!s.hitTargets.includes(z)) s.hitTargets.push(z);
+            SoundEngine.playCrowdCheer("applause");
+          }
+          if (s.hitTargets.length >= s.totalTargets || s.ballsLeft <= 0) { showResult(`ストラックアウト終了：${s.hitTargets.length}/${s.totalTargets}`); return; }
+          renderStruckout();
+        };
+        controlPanel.appendChild(b);
+      }
 
-      toggleTtsBtn.addEventListener("click", () => {
+      function renderBatting() {
+        const b = state.batting;
+        updateLog(`コーチ「ストレートを思い切り振れ！」（残り${b.ballsLeft}球・安打${b.hits}）`);
+        const btn = document.createElement("button"); btn.className = "primary-action"; btn.textContent = "OK！打つ";
+        btn.onclick = () => {
+          b.ballsLeft--;
+          if (Math.random() < 0.45 + state.player.stats.technique * 0.03) {
+            b.hits++;
+            if (Math.random() < 0.2 + state.player.stats.power * 0.02) { b.homeruns++; state.records.homeruns++; SoundEngine.playCrowdCheer("homerun"); }
+            else SoundEngine.playCrowdCheer("hit");
+          }
+          if (b.ballsLeft <= 0) { saveGame(false); showResult(`打撃練習終了：安打${b.hits}本（本塁打${b.homeruns}本）`); return; }
+          renderBatting();
+        };
+        controlPanel.appendChild(btn);
+      }
+
+      function renderGameTurn() {
+        const g = state.game;
+        updateLog(`実況「${currentStage().name}、${g.inning}回${g.half === "top" ? "表" : "裏"}！」\nあなた${g.playerScore}-${g.cpuScore}${g.cpuTeamName}｜${g.outs}アウト ${g.strikes}ストライク ${g.balls}ボール`);
+        const btn = document.createElement("button"); btn.className = "primary-action";
+        btn.textContent = g.half === "top" ? "サイン通り投げる" : "サイン通り打つ";
+        btn.onclick = () => {
+          const diff = currentStage().difficulty;
+          let playMsg = "";
+          if (g.half === "top") {
+            if (Math.random() < 0.35 + diff) { g.cpuScore++; g.strikes = g.balls = 0; playMsg = "実況「タイムリーを打たれた！」"; SoundEngine.playCrowdCheer("hit"); }
+            else { g.outs++; g.strikes = g.balls = 0; playMsg = "実況「打ち取った！アウト！」"; SoundEngine.playCrowdCheer("applause"); }
+          } else {
+            if (Math.random() < Math.max(0.2, 0.52 + (state.player.stats.power - 5) * 0.04 - diff)) { g.playerScore++; g.strikes = g.balls = 0; playMsg = "実況「大きな当たり！得点！」"; SoundEngine.playCrowdCheer("homerun"); }
+            else { g.outs++; g.strikes = g.balls = 0; playMsg = "実況「凡打でアウト！」"; }
+          }
+          if (g.outs >= 3) {
+            g.outs = 0;
+            if (g.half === "top") g.half = "bottom";
+            else {
+              if (g.inning >= g.maxInnings) {
+                state.records.games++;
+                if (g.playerScore > g.cpuScore) { state.records.wins++; SoundEngine.playCrowdCheer("homerun"); }
+                else if (g.playerScore < g.cpuScore) state.records.losses++; else state.records.draws++;
+                saveGame(false);
+                showResult(`${playMsg}\n${currentStage().name} 試合終了！\nあなた${g.playerScore} - ${g.cpuScore}相手`);
+                return;
+              }
+              g.inning++; g.half = "top";
+            }
+          }
+          updateLog(`${playMsg}\n${g.inning}回${g.half === "top" ? "表" : "裏"}｜${g.outs}アウト ${g.strikes}ストライク ${g.balls}ボール`);
+          renderGameTurn();
+        };
+        controlPanel.appendChild(btn);
+      }
+
+      let lastResult = "";
+      function showResult(msg) { lastResult = msg; state.screen = "result"; render(); }
+      function renderResult() {
+        updateLog(lastResult);
+        const b = document.createElement("button"); b.className = "primary-action"; b.textContent = "キャリア進行画面へ";
+        b.onclick = () => { state.screen = "career"; render(); };
+        controlPanel.appendChild(b);
+      }
+
+      document.getElementById("toggleTtsBtn").addEventListener("click", (e) => {
         SpeechEngine.enabled = !SpeechEngine.enabled;
-        toggleTtsBtn.setAttribute("aria-pressed", String(SpeechEngine.enabled));
-        toggleTtsBtn.textContent = `読み上げ：${SpeechEngine.enabled ? "オン" : "オフ"}`;
-        if (!SpeechEngine.enabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
-        else SpeechEngine.speak("読み上げをオンにしました");
+        e.target.textContent = `読み上げ：${SpeechEngine.enabled ? "オン" : "オフ"}`;
       });
-
-      ttsRateSelect.addEventListener("change", () => {
-        SpeechEngine.rate = parseFloat(ttsRateSelect.value);
-        SpeechEngine.speak(`読み上げ速度 ${ttsRateSelect.value}倍`);
-      });
-
-      toggleBgmBtn.addEventListener("click", () => {
+      document.getElementById("ttsRateSelect").addEventListener("change", (e) => { SpeechEngine.rate = parseFloat(e.target.value); });
+      document.getElementById("toggleBgmBtn").addEventListener("click", (e) => {
         SoundEngine.bgmEnabled = !SoundEngine.bgmEnabled;
-        toggleBgmBtn.setAttribute("aria-pressed", String(SoundEngine.bgmEnabled));
-        toggleBgmBtn.textContent = `BGM：${SoundEngine.bgmEnabled ? "オン" : "オフ"}`;
-        if (!SoundEngine.bgmEnabled) {
-          if (SoundEngine.bgmTimer) { clearInterval(SoundEngine.bgmTimer); SoundEngine.bgmTimer = null; }
-        } else {
-          const cur = SoundEngine.currentBgm || state.screen;
-          SoundEngine.currentBgm = null;
-          SoundEngine.playBgm(cur);
-        }
+        e.target.textContent = `BGM：${SoundEngine.bgmEnabled ? "オン" : "オフ"}`;
+        if (!SoundEngine.bgmEnabled) SoundEngine.stopBgm(); else { const cur = state.screen; SoundEngine.currentBgm = null; SoundEngine.playBgm(cur); }
       });
-
-      manualSaveBtn.addEventListener("click", () => saveGame(true));
-
-      footerTitleBtn.addEventListener("click", () => {
-        state.isBusy = false;
-        state.screen = "title";
-        render();
-      });
+      document.getElementById("manualSaveBtn").addEventListener("click", () => saveGame(true));
+      document.getElementById("footerTitleBtn").addEventListener("click", () => { state.screen = "title"; render(); });
 
       loadGame();
       render();
